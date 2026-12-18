@@ -11,7 +11,7 @@ COPY tsconfig.json ./
 COPY scripts ./scripts
 COPY assets ./assets
 COPY src ./src
-RUN npm run compile && npm run copy
+RUN npm run compile:production && npm run copy
 
 RUN sed -i '/debug\/live-reload\.js/d' dist/index.html \
     && rm -rf dist/debug \

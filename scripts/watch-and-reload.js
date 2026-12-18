@@ -124,17 +124,20 @@ function copyDebug() {
 
 function compileTypeScript() {
     compiling = true;
-    exec("tsc", (error, stdout, stderr) => {
+    exec("node ./scripts/bundle.js", (error, stdout, stderr) => {
         compiling = false;
         if (error) {
-            console.error("TypeScript compilation error:", stderr);
+            console.error("Bundle error:", stderr);
             return;
         }
-        if (stdout) {
-            console.log(stdout);
-        }
-        console.log("TypeScript compiled");
+        console.log("Bundle built");
         notifyReload();
+    });
+
+    exec("tsc --noEmit", (error, stdout) => {
+        if (error) {
+            console.error("TypeScript errors:", stdout);
+        }
     });
 }
 

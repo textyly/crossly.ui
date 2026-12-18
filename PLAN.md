@@ -17,7 +17,7 @@ What is left to make the editor usable. The grid works, but it does not appear w
 
 ### 1. Make it start
 
-- [ ] The development tools and `esbuild`; one script file. It must come before the stores use the converter and the validator, because those import the contracts package by name, which a browser cannot load without a bundle.
+- [x] `esbuild` bundles the editor into one script file: 96 files and 58 KB compressed became 1 file and 19 KB. `tsc` only checks the types and compiles the tests. The bundle also lets the stores import the contracts package by name.
 - [ ] The grid draws at once. The guest session is made in the background (`POST /api/v1/auth/session`), and drawing works if it fails.
 - [ ] Relative addresses, and Docker Compose running the editor and the services behind one address.
 - [x] Clients for auth, preferences and patterns, with unit tests, checked against the real services. The latest contract packages. The console commands and the unused service code are removed.
