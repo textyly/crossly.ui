@@ -1,0 +1,127 @@
+name: crossly
+
+services:
+  gateway:
+    image: nginx:stable-alpine-slim
+    ports:
+      - "127.0.0.1:5000:8080"
+    volumes:
+      - ./docker/gateway.conf:/etc/nginx/nginx.conf:ro
+      - ./dist:/usr/share/nginx/html:ro
+    depends_on:
+      auth:
+        condition: service_healthy
+      preferences:
+        condition: service_healthy
+      patterns:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+
+  auth:
+    image: ghcr.io/textyly/crossly-auth:main
+    pull_policy: always
+    depends_on:
+      auth-database:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      DATABASE_URL: postgres://auth:auth@auth-database:5432/auth
+      DATABASE_CONNECT_TIMEOUT_MS: 5000
+      DATABASE_QUERY_TIMEOUT_MS: 5000
+      CROSSLY_PUBLIC_URL: http://localhost:5000
+      OTEL_SDK_DISABLED: "true"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+
+  auth-database:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: auth
+      POSTGRES_PASSWORD: auth
+      POSTGRES_DB: auth
+    volumes:
+      - auth-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "auth"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+
+  preferences:
+    image: ghcr.io/textyly/crossly-preferences:main
+    pull_policy: always
+    depends_on:
+      preferences-database:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      DATABASE_URL: postgres://preferences:preferences@preferences-database:5432/preferences
+      DATABASE_CONNECT_TIMEOUT_MS: 5000
+      DATABASE_QUERY_TIMEOUT_MS: 5000
+      AUTH_URL: http://auth:8080
+      AUTH_TIMEOUT_MS: 2000
+      OTEL_SDK_DISABLED: "true"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+
+  preferences-database:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: preferences
+      POSTGRES_PASSWORD: preferences
+      POSTGRES_DB: preferences
+    volumes:
+      - preferences-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "preferences"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+
+  patterns:
+    image: ghcr.io/textyly/crossly-patterns:main
+    pull_policy: always
+    depends_on:
+      patterns-database:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      DATABASE_URL: mongodb://patterns:patterns@patterns-database:27017/patterns?authSource=admin
+      DATABASE_CONNECT_TIMEOUT_MS: 5000
+      DATABASE_QUERY_TIMEOUT_MS: 5000
+      AUTH_URL: http://auth:8080
+      AUTH_TIMEOUT_MS: 2000
+      OTEL_SDK_DISABLED: "true"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+
+  patterns-database:
+    image: mongo:9
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: patterns
+      MONGO_INITDB_ROOT_PASSWORD: patterns
+    volumes:
+      - patterns-data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --host $$(hostname) -u patterns -p patterns --authenticationDatabase admin --eval 'db.runCommand({ ping: 1 })'"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  auth-data:
+  preferences-data:
+  patterns-data:
