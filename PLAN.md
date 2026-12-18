@@ -33,9 +33,9 @@ Done when a fresh clone starts with one command and shows the grid with a guest 
 - [ ] One pattern model that the stitches and the preview under the cursor both draw from. Today the logic is written twice.
 - [ ] Choosing thread width 10 gives 12, 12 gives 14 and 14 gives 16.
 - [ ] Drawing on a loaded pattern can add a visible stitch nobody drew, when the last thread has an odd number of points.
-- [ ] Changing the colour without drawing adds an empty thread.
-- [ ] Threads with the same colour and width are saved as one, so a name is lost.
-- [ ] The validator never checks the Y coordinates.
+- [ ] Changing the colour without drawing adds an empty thread. Empty paths are no longer saved, but the grid still keeps them until it has one model.
+- [x] Threads with the same colour and width are saved as one, so a name is lost. A thread is now told apart by name, colour and width.
+- [x] The validator never checks the Y coordinates. It now checks both, quickly, and names the first bad one. A drawing with no paths is valid, so undoing everything can still be saved.
 
 Done when the tests pass with one model and these are fixed.
 
