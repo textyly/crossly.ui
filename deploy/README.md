@@ -11,7 +11,7 @@ The Kubernetes manifests of the editor, for whoever operates an instance. Every 
 
 ## What runs
 
-- Two replicas of one container that listens on port 8080 and runs as a user that is not root, with a read-only file system and a writable `/tmp`.
+- Two replicas of one container that listens on port 8080 and runs as a user that is not root, with a read-only file system and a writable `/tmp`. It is the official `nginx` image with our own `docker/nginx.conf`, which keeps the process id file and the temporary folders in `/tmp`.
 - nginx answers `/health` for liveness and `/ready` for readiness itself, so they check only the editor.
 - Shutting down waits 5 seconds first, so the Ingress stops sending requests before nginx stops.
 
