@@ -18,10 +18,6 @@ export type {
 export type ThreadsDataModel = Array<ThreadDataModel>;
 export type PatternDataModel = Array<ThreadPathDataModel>;
 
-export interface IValidator {
-    validateDataModel(dataModel: CrosslyDataModel): void;
-}
-
 export interface IConverter {
     get version(): string;
 

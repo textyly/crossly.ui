@@ -1,9 +1,13 @@
 import { HttpError } from './httpError.js';
 import type { Fetcher, IHttpClient } from './types.js';
+import type { HttpConfig } from '../../config/types.js';
 import { bytesType, contentTypeHeader, jsonType } from './consts.js';
 
 export class HttpClient implements IHttpClient {
-    public constructor(private readonly fetcher: Fetcher) {}
+    public constructor(
+        private readonly fetcher: Fetcher,
+        private readonly config: HttpConfig,
+    ) {}
 
     public get<TResponse>(path: string): Promise<TResponse> {
         return this.send<TResponse>('GET', path);
@@ -41,7 +45,9 @@ export class HttpClient implements IHttpClient {
         const headers = new Headers();
         const payload = this.toPayload(body, headers);
 
-        const init = { method, headers, body: payload };
+        const signal = AbortSignal.timeout(this.config.timeoutMs);
+
+        const init = { method, headers, body: payload, signal };
         const response = await this.fetcher(path, init);
 
         if (!response.ok) {

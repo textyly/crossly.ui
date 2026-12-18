@@ -1,16 +1,22 @@
 import { Menus } from "./menu/menus.js";
 import { Dialogs } from "./dialog/dialog.js";
+import { ConfigFactory } from "./config/factory.js";
 import { StoresFactory } from "./stores/factory.js";
 import { BackendFactory } from "./backend/factory.js";
 import { MenuCanvasHandler } from "./handlers/menuCanvas.js";
 import { MenuDialogHandler } from "./handlers/menuDialog.js";
+import { CanvasPatternHandler } from "./handlers/canvasPattern.js";
+import { CrosslyCanvasObserver } from "./canvas/crossly/observer.js";
 import { CrosslyCanvasAnimationFactory } from "./animation/factory.js";
 import { CrosslyCanvasFacadeFactory } from "./canvas/crossly/factory.js";
 
 const w = window as any;
 
+const configFactory = new ConfigFactory();
+const config = configFactory.create();
+
 const canvasFactory = new CrosslyCanvasFacadeFactory();
-const canvas = canvasFactory.create(document);
+const canvas = canvasFactory.create(document, config.canvas);
 canvas.draw();
 
 const menus = new Menus(document);
@@ -28,9 +34,12 @@ w.menuDialogHandler = menuDialogHandler;
 w.crosslyAnimationFactory = animationFactory;
 
 const backendFactory = new BackendFactory();
-const backend = backendFactory.create(window);
+const backend = backendFactory.create(window, config.http);
 
 const storesFactory = new StoresFactory();
-const stores = storesFactory.create(backend);
+const stores = storesFactory.create(backend, config.pattern);
+
+const canvasObserver = new CrosslyCanvasObserver(canvas);
+new CanvasPatternHandler(canvasObserver, stores.pattern);
 
 stores.session.restore().catch((error) => console.error("crossly: the session could not be restored", error));

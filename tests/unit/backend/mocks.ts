@@ -34,3 +34,11 @@ export function json(body: unknown, status = 200): Response {
 export function empty(status: number): Response {
     return new Response(null, { status });
 }
+
+export function createSilentFetcher(): Fetcher {
+    const fetcher = (_path: RequestInfo | URL, init?: RequestInit): Promise<Response> => new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+    });
+
+    return fetcher as Fetcher;
+}

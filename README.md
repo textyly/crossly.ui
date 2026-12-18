@@ -8,7 +8,7 @@ It runs in the browser, in plain TypeScript with no framework. The browser downl
 
 ## What works today
 
-The grid: drawing with the needle, thread colours, zoom, moving the fabric, undo and redo, and the front and back views side by side. Saving, opening and signing in are not connected yet: [`PLAN.md`](PLAN.md) lists the steps.
+The grid: drawing with the needle, thread colours, zoom, moving the fabric, undo and redo, and the front and back views side by side. A drawing is saved to the Patterns service while you work. Opening a saved pattern and signing in are not connected yet, so a reload shows a blank grid: [`PLAN.md`](PLAN.md) lists the steps.
 
 ## Build it first
 
@@ -44,7 +44,7 @@ It builds everything first and needs nothing running. See [`tests/`](tests/READM
 
 ## Settings
 
-The editor has no settings to supply. It calls the services at relative addresses (`/api/v1/auth`, `/api/v1/preferences`, `/api/v1/patterns`), so the same image works on a laptop and in a cluster. How wide a dot is, how much a zoom step changes and the like are values in [`src/code/config/`](src/code/config/factory.ts).
+The editor has no settings to supply. It calls the services at relative addresses (`/api/v1/auth`, `/api/v1/preferences`, `/api/v1/patterns`), so the same image works on a laptop and in a cluster. How wide a dot is, how much a zoom step changes, how often a drawing is saved and the like are values in [`src/code/config/`](src/code/config/factory.ts).
 
 ## Where to look
 

@@ -1,12 +1,13 @@
 import { expect } from 'chai';
-import { createFetcher, empty, json } from './mocks.js';
+import { patient, hasty } from './consts.js';
 import { HttpError } from '../../../src/code/backend/http/httpError.js';
 import { HttpClient } from '../../../src/code/backend/http/httpClient.js';
+import { createFetcher, createSilentFetcher, empty, json } from './mocks.js';
 
 describe('http client', () => {
     it('reads a JSON answer', async () => {
         const { fetcher, requests } = createFetcher(() => json({ name: 'a' }));
-        const http = new HttpClient(fetcher);
+        const http = new HttpClient(fetcher, patient);
 
         const answer = await http.get<{ name: string }>('/x');
 
@@ -17,7 +18,7 @@ describe('http client', () => {
 
     it('answers undefined when the body is empty', async () => {
         const { fetcher } = createFetcher(() => empty(204));
-        const http = new HttpClient(fetcher);
+        const http = new HttpClient(fetcher, patient);
 
         const answer = await http.delete('/x');
 
@@ -26,7 +27,7 @@ describe('http client', () => {
 
     it('sends an object as JSON', async () => {
         const { fetcher, requests } = createFetcher(() => json({}));
-        const http = new HttpClient(fetcher);
+        const http = new HttpClient(fetcher, patient);
 
         await http.put('/x', { theme: 'dark' });
 
@@ -37,7 +38,7 @@ describe('http client', () => {
 
     it('sends a blob as bytes', async () => {
         const { fetcher, requests } = createFetcher(() => json({}));
-        const http = new HttpClient(fetcher);
+        const http = new HttpClient(fetcher, patient);
         const bytes = new Blob(['abc']);
 
         await http.post('/x', bytes);
@@ -48,7 +49,7 @@ describe('http client', () => {
 
     it('sends no body and no content type when there is none', async () => {
         const { fetcher, requests } = createFetcher(() => json({}));
-        const http = new HttpClient(fetcher);
+        const http = new HttpClient(fetcher, patient);
 
         await http.post('/x');
 
@@ -58,7 +59,7 @@ describe('http client', () => {
 
     it('reads bytes', async () => {
         const { fetcher } = createFetcher(() => new Response('abc'));
-        const http = new HttpClient(fetcher);
+        const http = new HttpClient(fetcher, patient);
 
         const blob = await http.getBlob('/x');
 
@@ -67,7 +68,7 @@ describe('http client', () => {
 
     it('throws an error with the status when the answer is not successful', async () => {
         const { fetcher } = createFetcher(() => json({ error: 'no' }, 401));
-        const http = new HttpClient(fetcher);
+        const http = new HttpClient(fetcher, patient);
 
         const error = await http.get<string>('/x').catch((caught) => caught);
 
@@ -77,11 +78,20 @@ describe('http client', () => {
 
     it('throws an error with the status when reading bytes fails', async () => {
         const { fetcher } = createFetcher(() => empty(404));
-        const http = new HttpClient(fetcher);
+        const http = new HttpClient(fetcher, patient);
 
         const error = await http.getBlob('/x').catch((caught) => caught);
 
         expect(error).to.be.instanceOf(HttpError);
         expect(error.status).to.equal(404);
+    });
+
+    it('gives up on a request that is not answered in time', async () => {
+        const fetcher = createSilentFetcher();
+        const http = new HttpClient(fetcher, hasty);
+
+        const name = await http.get('/x').then(() => '', (error: Error) => error.name);
+
+        expect(name).to.equal('TimeoutError');
     });
 });

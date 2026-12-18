@@ -1,4 +1,5 @@
 import { expect } from 'chai';
+import { patient } from './consts.js';
 import { createFetcher, empty, json } from './mocks.js';
 import { HttpClient } from '../../../src/code/backend/http/httpClient.js';
 import { PreferencesClient } from '../../../src/code/backend/preferences/preferencesClient.js';
@@ -6,7 +7,7 @@ import { PreferencesClient } from '../../../src/code/backend/preferences/prefere
 describe('preferences client', () => {
     it('reads the saved preferences', async () => {
         const { fetcher, requests } = createFetcher(() => json({ theme: 'dark' }));
-        const preferences = new PreferencesClient(new HttpClient(fetcher));
+        const preferences = new PreferencesClient(new HttpClient(fetcher, patient));
 
         const answer = await preferences.get();
 
@@ -17,7 +18,7 @@ describe('preferences client', () => {
 
     it('answers undefined when nothing is saved', async () => {
         const { fetcher } = createFetcher(() => json({ error: 'no preferences saved' }, 404));
-        const preferences = new PreferencesClient(new HttpClient(fetcher));
+        const preferences = new PreferencesClient(new HttpClient(fetcher, patient));
 
         const answer = await preferences.get();
 
@@ -26,7 +27,7 @@ describe('preferences client', () => {
 
     it('does not hide other errors', async () => {
         const { fetcher } = createFetcher(() => json({ error: 'no session' }, 401));
-        const preferences = new PreferencesClient(new HttpClient(fetcher));
+        const preferences = new PreferencesClient(new HttpClient(fetcher, patient));
 
         const error = await preferences.get().catch((caught) => caught);
 
@@ -35,7 +36,7 @@ describe('preferences client', () => {
 
     it('saves with PUT and answers what was stored', async () => {
         const { fetcher, requests } = createFetcher(() => json({ theme: 'light' }));
-        const preferences = new PreferencesClient(new HttpClient(fetcher));
+        const preferences = new PreferencesClient(new HttpClient(fetcher, patient));
 
         const answer = await preferences.save({ theme: 'light' });
 
@@ -46,7 +47,7 @@ describe('preferences client', () => {
 
     it('resets with DELETE', async () => {
         const { fetcher, requests } = createFetcher(() => empty(204));
-        const preferences = new PreferencesClient(new HttpClient(fetcher));
+        const preferences = new PreferencesClient(new HttpClient(fetcher, patient));
 
         await preferences.reset();
 

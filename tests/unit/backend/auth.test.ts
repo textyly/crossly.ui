@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import { pageAddress, session } from './consts.js';
+import { patient, pageAddress, session } from './consts.js';
 import { createFetcher, createPage, empty, json } from './mocks.js';
 import { AuthClient } from '../../../src/code/backend/auth/authClient.js';
 import { HttpClient } from '../../../src/code/backend/http/httpClient.js';
@@ -8,7 +8,7 @@ describe('auth client', () => {
     it('starts a session with one request', async () => {
         const { fetcher, requests } = createFetcher(() => json(session, 201));
         const { page } = createPage(pageAddress);
-        const auth = new AuthClient(new HttpClient(fetcher), page);
+        const auth = new AuthClient(new HttpClient(fetcher, patient), page);
 
         const answer = await auth.startSession();
 
@@ -20,7 +20,7 @@ describe('auth client', () => {
     it('asks who is signed in', async () => {
         const { fetcher, requests } = createFetcher(() => json({ ...session, email: 'a@b.c' }));
         const { page } = createPage(pageAddress);
-        const auth = new AuthClient(new HttpClient(fetcher), page);
+        const auth = new AuthClient(new HttpClient(fetcher, patient), page);
 
         const answer = await auth.me();
 
@@ -31,7 +31,7 @@ describe('auth client', () => {
     it('goes to the sign-in address', () => {
         const { fetcher } = createFetcher(() => json({}));
         const { page, assigned } = createPage(pageAddress);
-        const auth = new AuthClient(new HttpClient(fetcher), page);
+        const auth = new AuthClient(new HttpClient(fetcher, patient), page);
 
         auth.signIn();
 
@@ -41,7 +41,7 @@ describe('auth client', () => {
     it('confirms a sign-in', async () => {
         const { fetcher, requests } = createFetcher(() => json({ clientId: 'client-1', guest: false }));
         const { page } = createPage(pageAddress);
-        const auth = new AuthClient(new HttpClient(fetcher), page);
+        const auth = new AuthClient(new HttpClient(fetcher, patient), page);
 
         const answer = await auth.confirmSignIn();
 
@@ -53,7 +53,7 @@ describe('auth client', () => {
     it('signs out', async () => {
         const { fetcher, requests } = createFetcher(() => empty(204));
         const { page } = createPage(pageAddress);
-        const auth = new AuthClient(new HttpClient(fetcher), page);
+        const auth = new AuthClient(new HttpClient(fetcher, patient), page);
 
         await auth.signOut();
 
@@ -65,7 +65,7 @@ describe('auth client', () => {
         it(`reads the sign-in result "${result}" and removes it from the address`, () => {
             const { fetcher } = createFetcher(() => json({}));
             const { page, replaced } = createPage(`${pageAddress}?signIn=${result}&keep=1`);
-            const auth = new AuthClient(new HttpClient(fetcher), page);
+            const auth = new AuthClient(new HttpClient(fetcher, patient), page);
 
             const answer = auth.takeSignInResult();
 
@@ -77,7 +77,7 @@ describe('auth client', () => {
     it('ignores an unknown sign-in result but still removes it from the address', () => {
         const { fetcher } = createFetcher(() => json({}));
         const { page, replaced } = createPage(`${pageAddress}?signIn=other`);
-        const auth = new AuthClient(new HttpClient(fetcher), page);
+        const auth = new AuthClient(new HttpClient(fetcher, patient), page);
 
         const answer = auth.takeSignInResult();
 
@@ -88,7 +88,7 @@ describe('auth client', () => {
     it('leaves the address alone when there is no sign-in result', () => {
         const { fetcher } = createFetcher(() => json({}));
         const { page, replaced } = createPage(pageAddress);
-        const auth = new AuthClient(new HttpClient(fetcher), page);
+        const auth = new AuthClient(new HttpClient(fetcher, patient), page);
 
         const answer = auth.takeSignInResult();
 

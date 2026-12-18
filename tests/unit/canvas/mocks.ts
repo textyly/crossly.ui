@@ -1,9 +1,9 @@
 import { ConfigFactory } from '../../../src/code/config/factory.js';
 import { InputCanvasBase } from '../../../src/code/canvas/input/base.js';
 import type { StitchSegment, Dot } from '../../../src/code/canvas/types.js';
-import type { IStitchThreadPath } from '../../../src/code/canvas/utilities/arrays/types.js';
 import { CueCanvasFacade } from '../../../src/code/canvas/virtual/cue/facade.js';
 import { StitchCanvasFacade } from '../../../src/code/canvas/virtual/stitch/facade.js';
+import type { IStitchThreadPath } from '../../../src/code/canvas/utilities/arrays/types.js';
 import { StitchThreadPath } from '../../../src/code/canvas/utilities/arrays/thread/stitch.js';
 
 export type Point = [number, number];
@@ -19,7 +19,7 @@ class FakeInput extends InputCanvasBase {
 
 export function createStitch(): { canvas: StitchCanvasFacade; segments: StitchSegment[] } {
     const config = new ConfigFactory().create();
-    const canvas = new StitchCanvasFacade(config.stitch, new FakeInput());
+    const canvas = new StitchCanvasFacade(config.canvas.stitch, new FakeInput());
 
     const segments: StitchSegment[] = [];
     canvas.onDrawSegment((event) => segments.push(event.segment));
@@ -29,7 +29,7 @@ export function createStitch(): { canvas: StitchCanvasFacade; segments: StitchSe
 
 export function createCue(): CueCanvasFacade {
     const config = new ConfigFactory().create();
-    return new CueCanvasFacade(config.cue, new FakeInput());
+    return new CueCanvasFacade(config.canvas.cue, new FakeInput());
 }
 
 export function click(canvas: { clickDot(index: { dotX: number; dotY: number }): void }, points: Point[]): void {
@@ -55,6 +55,6 @@ export function indexesOf(path: IStitchThreadPath): Point[] {
 }
 
 export function positionOf(canvas: StitchCanvasFacade, point: Point): Dot {
-    const space = new ConfigFactory().create().stitch.dotsSpacing.space / 2;
+    const space = new ConfigFactory().create().canvas.stitch.dotsSpacing.space / 2;
     return { x: point[0] * space, y: point[1] * space };
 }

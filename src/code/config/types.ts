@@ -54,3 +54,17 @@ export type CrosslyCanvasConfig = {
     stitch: StitchCanvasConfig;
     cue: CueCanvasConfig;
 };
+
+export type PatternConfig = {
+    saveIntervalMs: number;
+};
+
+export type HttpConfig = {
+    timeoutMs: number;
+};
+
+export type CrosslyConfig = {
+    http: HttpConfig;
+    canvas: CrosslyCanvasConfig;
+    pattern: PatternConfig;
+};
