@@ -18,16 +18,16 @@ What is left to make the editor usable. The grid works, but it does not appear w
 ### 1. Make it start
 
 - [x] `esbuild` bundles the editor into one script file: 96 files and 58 KB compressed became 1 file and 19 KB. `tsc` only checks the types and compiles the tests. The bundle also lets the stores import the contracts package by name.
-- [ ] The grid draws at once. The guest session is made in the background (`POST /api/v1/auth/session`), and drawing works if it fails.
-- [ ] Relative addresses, and Docker Compose running the editor and the services behind one address.
+- [x] The grid draws at once, and drawing works when the services are not there. Only a lookup of the session runs in the background; a guest is created at the first stitch segment.
+- [x] Relative addresses, and Docker Compose (`npm start`) running the services and a gateway that serves the editor's files, all behind one address, `http://localhost:5000`.
 - [x] Clients for auth, preferences and patterns, with unit tests, checked against the real services. The latest contract packages. The console commands and the unused service code are removed.
 - [x] A session store: on load it recognises a returning visitor without writing anything and rolls their session forward, it creates a guest only when asked (`ensure()`), it reads the result of a sign-in, and it reports a lost session (`401`) without creating a new guest.
 - [x] CI and the deployment manifests like the other repositories: `main` protected, a vulnerability scan, a smoke test that runs the image the way the cluster does, `/health` and `/ready`, and the manifests in `deploy/`.
 - [ ] `README.md`, `CONTRIBUTING.md` and `AGENTS.md` like the other repositories.
 - [x] The ingress and the Flux Kustomization of the editor are named like the services' (`crossly-ui`).
-- [ ] Deployment, by whoever operates an instance: one public address for the editor and the services.
+- [x] Deployment, by whoever operates an instance: one public address for the editor and the services.
 
-Done when a fresh clone starts with one command and shows the grid with a guest session.
+Done when a fresh clone starts with one command and shows the grid with the services behind the same address. Only the README, CONTRIBUTING and AGENTS are left.
 
 ### 2. Protect the core
 
