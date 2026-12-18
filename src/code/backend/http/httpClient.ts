@@ -1,81 +1,68 @@
-import { HttpError, IHttpClient } from "./types.js";
+import { HttpError } from './httpError.js';
+import type { Fetcher, IHttpClient } from './types.js';
+import { bytesType, contentTypeHeader, jsonType } from './consts.js';
 
-/**
- * Default {@link IHttpClient} backed by the browser `fetch`.
- *
- * - Prefixes every path with the injected base URL.
- * - Sends every request with `credentials: "include"` so the httpOnly session
- *   cookie is included (the BFF model — no bearer token in JS).
- * - Sends a `Uint8Array` body as raw bytes (application/octet-stream); any other
- *   defined body is JSON-encoded.
- * - Throws {@link HttpError} (with the status code) on any non-2xx response.
- */
 export class HttpClient implements IHttpClient {
-    private readonly baseUrl: string;
-
-    constructor(baseUrl: string) {
-        this.baseUrl = baseUrl;
-    }
+    public constructor(private readonly fetcher: Fetcher) {}
 
     public get<TResponse>(path: string): Promise<TResponse> {
-        return this.request<TResponse>("GET", path);
+        return this.send<TResponse>('GET', path);
+    }
+
+    public async getBlob(path: string): Promise<Blob> {
+        const response = await this.request('GET', path);
+        return response.blob();
     }
 
     public post<TResponse>(path: string, body?: unknown): Promise<TResponse> {
-        return this.request<TResponse>("POST", path, body);
+        return this.send<TResponse>('POST', path, body);
     }
 
     public put<TResponse>(path: string, body?: unknown): Promise<TResponse> {
-        return this.request<TResponse>("PUT", path, body);
+        return this.send<TResponse>('PUT', path, body);
     }
 
     public patch<TResponse>(path: string, body?: unknown): Promise<TResponse> {
-        return this.request<TResponse>("PATCH", path, body);
+        return this.send<TResponse>('PATCH', path, body);
     }
 
     public delete(path: string): Promise<void> {
-        return this.request<void>("DELETE", path);
+        return this.send<void>('DELETE', path);
     }
 
-    public async getStream(path: string): Promise<ReadableStream<Uint8Array>> {
-        const response = await fetch(this.baseUrl + path, { method: "GET", credentials: "include" });
-
-        if (!response.ok) {
-            throw new HttpError(response.status, `GET ${path} failed with status ${response.status}`);
-        }
-        if (!response.body) {
-            throw new HttpError(response.status, `GET ${path} returned no body`);
-        }
-
-        return response.body;
-    }
-
-    private async request<TResponse>(method: string, path: string, body?: unknown): Promise<TResponse> {
-        const headers: Record<string, string> = {};
-        let fetchBody: BodyInit | undefined;
-
-        if (body instanceof Uint8Array) {
-            headers["Content-Type"] = "application/octet-stream";
-            // Copy into an ArrayBuffer-backed view so it satisfies BodyInit across TS lib versions.
-            fetchBody = new Uint8Array(body);
-        } else if (body !== undefined) {
-            headers["Content-Type"] = "application/json";
-            fetchBody = JSON.stringify(body);
-        }
-
-        const response = await fetch(this.baseUrl + path, {
-            method,
-            headers,
-            body: fetchBody,
-            credentials: "include",
-        });
-
-        if (!response.ok) {
-            throw new HttpError(response.status, `${method} ${path} failed with status ${response.status}`);
-        }
-
-        // Tolerate empty bodies (e.g. 204 No Content).
+    private async send<TResponse>(method: string, path: string, body?: unknown): Promise<TResponse> {
+        const response = await this.request(method, path, body);
         const text = await response.text();
+
         return (text.length > 0 ? JSON.parse(text) : undefined) as TResponse;
+    }
+
+    private async request(method: string, path: string, body?: unknown): Promise<Response> {
+        const headers = new Headers();
+        const payload = this.toPayload(body, headers);
+
+        const init = { method, headers, body: payload };
+        const response = await this.fetcher(path, init);
+
+        if (!response.ok) {
+            const message = `${method} ${path} failed with status ${response.status}`;
+            throw new HttpError(response.status, message);
+        }
+
+        return response;
+    }
+
+    private toPayload(body: unknown, headers: Headers): BodyInit | undefined {
+        if (body === undefined) {
+            return undefined;
+        }
+
+        if (body instanceof Blob) {
+            headers.set(contentTypeHeader, bytesType);
+            return body;
+        }
+
+        headers.set(contentTypeHeader, jsonType);
+        return JSON.stringify(body);
     }
 }

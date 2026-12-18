@@ -1,32 +1,30 @@
-import type {
-    ClientPreferences,
-    SaveClientPreferencesRequest,
-} from "@textyly/crossly-client-preferences-contracts";
-import { IHttpClient } from "../http/types.js";
-import { IPreferencesClient } from "./types.js";
+import { preferencesPath } from './consts.js';
+import { notFound } from '../http/consts.js';
+import { HttpError } from '../http/httpError.js';
+import type { IHttpClient } from '../http/types.js';
+import type { IPreferencesClient } from './types.js';
+import type { ClientPreferences } from '@textyly/crossly-client-preferences-contracts';
 
-/**
- * Default {@link IPreferencesClient}. Calls the preferences service through the
- * shared {@link IHttpClient} (which sends the session cookie). The service derives
- * the clientId from that cookie, so requests are identity-implicit — no clientId
- * in the path or body.
- */
 export class PreferencesClient implements IPreferencesClient {
-    private readonly http: IHttpClient;
+    public constructor(private readonly http: IHttpClient) {}
 
-    constructor(http: IHttpClient) {
-        this.http = http;
+    public async get(): Promise<ClientPreferences | undefined> {
+        try {
+            return await this.http.get<ClientPreferences>(preferencesPath);
+        } catch (error) {
+            if (error instanceof HttpError && error.status === notFound) {
+                return undefined;
+            }
+
+            throw error;
+        }
     }
 
-    public get(): Promise<ClientPreferences> {
-        return this.http.get<ClientPreferences>("/api/v1/preferences");
-    }
-
-    public save(preferences: SaveClientPreferencesRequest): Promise<ClientPreferences> {
-        return this.http.patch<ClientPreferences>("/api/v1/preferences", preferences);
+    public save(preferences: ClientPreferences): Promise<ClientPreferences> {
+        return this.http.put<ClientPreferences>(preferencesPath, preferences);
     }
 
     public reset(): Promise<void> {
-        return this.http.delete("/api/v1/preferences");
+        return this.http.delete(preferencesPath);
     }
 }
