@@ -22,7 +22,9 @@ What is left to make the editor usable. The grid works, but it does not appear w
 - [ ] Relative addresses, and Docker Compose running the editor and the services behind one address.
 - [x] Clients for auth, preferences and patterns, with unit tests, checked against the real services. The latest contract packages. The console commands and the unused service code are removed.
 - [x] A session store: on load it recognises a returning visitor without writing anything and rolls their session forward, it creates a guest only when asked (`ensure()`), it reads the result of a sign-in, and it reports a lost session (`401`) without creating a new guest.
-- [ ] CI, `README.md`, `CONTRIBUTING.md` and `AGENTS.md` like the other repositories.
+- [x] CI and the deployment manifests like the other repositories: `main` protected, a vulnerability scan, a smoke test that runs the image the way the cluster does, `/health` and `/ready`, and the manifests in `deploy/`.
+- [ ] `README.md`, `CONTRIBUTING.md` and `AGENTS.md` like the other repositories.
+- [ ] The ingress and the Flux Kustomization of the editor take the names the services use (`crossly-ui`), after the cluster stops depending on the old ones.
 - [ ] Deployment, by whoever operates an instance: one public address for the editor and the services.
 
 Done when a fresh clone starts with one command and shows the grid with a guest session.

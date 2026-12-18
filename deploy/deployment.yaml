@@ -36,7 +36,6 @@ spec:
                     app.kubernetes.io/name: crossly-ui
       containers:
         - name: ui
-          # tag comes from the images entry in kustomization.yaml
           image: ghcr.io/textyly/crossly-ui
           ports:
             - name: http
@@ -46,20 +45,28 @@ spec:
             readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30
           readinessProbe:
             httpGet:
-              path: /
+              path: /ready
               port: http
-            initialDelaySeconds: 2
             periodSeconds: 5
             timeoutSeconds: 2
           livenessProbe:
             httpGet:
-              path: /
+              path: /health
               port: http
-            initialDelaySeconds: 5
             periodSeconds: 20
             timeoutSeconds: 2
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
           resources:
             requests:
               cpu: 10m

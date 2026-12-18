@@ -4,10 +4,10 @@ kind: Kustomization
 namespace: crossly
 
 resources:
-  - ui-deployment.yaml
-  - ui-service.yaml
-  - ui-ingress.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
 
 images:
   - name: ghcr.io/textyly/crossly-ui
-    newTag: main-8064a8b-1793537585
+    newTag: main

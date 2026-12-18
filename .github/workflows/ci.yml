@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    branches: [main, develop]
+    branches: [main]
   push:
     branches: [main]
 
@@ -65,23 +65,38 @@ jobs:
 
       - name: Smoke test the image
         run: |
-          docker run -d --name smoke -p 8080:8080 crossly-ui:smoke
-          for _ in $(seq 1 20); do curl -fsS -o /dev/null http://localhost:8080/ && break; sleep 1; done
+          docker run -d --name smoke -p 8080:8080 --read-only --tmpfs /tmp crossly-ui:smoke
+          for _ in $(seq 1 20); do curl -fsS -o /dev/null http://localhost:8080/health && break; sleep 1; done
+          curl -fsS http://localhost:8080/health | grep -q '"status":"ok"'
+          curl -fsS http://localhost:8080/ready | grep -q '"status":"ready"'
           curl -fsS http://localhost:8080/ | grep -q "Crossly Pattern Editor"
           curl -fsS -o /dev/null http://localhost:8080/code/main.js
+          curl -fsSI http://localhost:8080/ | grep -qi '^x-content-type-options: nosniff'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/debug/live-reload.js)" = 404
           test "$(docker exec smoke id -u)" != 0
-          docker rm -f smoke
+
+          docker stop smoke
+          test "$(docker inspect -f '{{.State.ExitCode}}' smoke)" = 0
+          docker rm smoke
+
+      - name: Scan the image for known vulnerabilities
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: crossly-ui:smoke
+          severity-cutoff: high
+          only-fixed: true
+          fail-build: true
+          output-format: table
 
       - name: Check that the manifests render
-        run: kubectl kustomize deploy/k8s > /dev/null
+        run: kubectl kustomize deploy > /dev/null
 
       - uses: fluxcd/flux2/action@3fa784edd773d56630bb9f62645e08f70c2cff0a # v2.10.0
         with:
           version: 2.10.0
 
       - name: Check that the manifests package
-        run: flux build artifact --path deploy/k8s --output "$RUNNER_TEMP/manifests.tgz"
+        run: flux build artifact --path deploy --output "$RUNNER_TEMP/manifests.tgz"
 
       - name: Log in to the container registry
         if: github.event_name == 'push'
@@ -98,7 +113,9 @@ jobs:
           context: .
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ${{ env.IMAGE }}:${{ steps.meta.outputs.tag }}
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.meta.outputs.tag }}
+            ${{ env.IMAGE }}:main
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.description=The Crossly pattern editor (static files served by nginx)
@@ -111,9 +128,9 @@ jobs:
         env:
           TAG: ${{ steps.meta.outputs.tag }}
         run: |
-          sed -i "s|newTag: .*|newTag: ${TAG}|" deploy/k8s/kustomization.yaml
-          grep -q "newTag: ${TAG}" deploy/k8s/kustomization.yaml
-          flux push artifact "oci://${MANIFESTS}:${TAG}" --path=deploy/k8s --source="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" --revision="${GITHUB_REF_NAME}@sha1:${GITHUB_SHA}"
+          sed -i "s|newTag: .*|newTag: ${TAG}|" deploy/kustomization.yaml
+          grep -q "newTag: ${TAG}" deploy/kustomization.yaml
+          flux push artifact "oci://${MANIFESTS}:${TAG}" --path=deploy --source="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" --revision="${GITHUB_REF_NAME}@sha1:${GITHUB_SHA}"
           flux tag artifact "oci://${MANIFESTS}:${TAG}" --tag main
 
       - name: Summary
