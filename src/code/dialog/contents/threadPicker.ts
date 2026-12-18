@@ -1,4 +1,5 @@
 import { DialogContentBase } from "./base.js";
+import { parseThreadWidth } from "./threadWidth.js";
 import html from "../../utilities.ts/html.js";
 import { Messaging1 } from "../../messaging/impl.js";
 import { IMessaging1 } from "../../messaging/types.js";
@@ -208,7 +209,7 @@ export class ThreadPickerContent extends DialogContentBase implements IThreadPic
 
     private handleAddThread(): void {
         const color: string = this.selectedThread.value;
-        const width: number = parseInt(this.threadWidth.value, 12);
+        const width: number = parseThreadWidth(this.threadWidth.value);
         this.invokePickThread(color, width);
         super.hide();
     }
