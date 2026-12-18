@@ -86,6 +86,7 @@ export abstract class CueCanvas extends CueCanvasBase {
 
         pattern.forEach((threadPath) => {
             this.useNewThread("", threadPath.color, threadPath.width);
+            lastDotIdx = undefined;
 
             const thread = this.getCurrentThread();
             for (let index = 0; index < threadPath.length; index++) {
@@ -111,6 +112,7 @@ export abstract class CueCanvas extends CueCanvasBase {
         this.currentSide = CanvasSide.Back;
         this._redoPattern = undefined;
 
+        this.dropEmptyThread();
         this.createThread(color, width);
         this.draw();
     }
@@ -182,6 +184,15 @@ export abstract class CueCanvas extends CueCanvasBase {
         }
 
         this.clickedDotIdx = dotIdx;
+    }
+
+    private dropEmptyThread(): void {
+        const length = this._pattern.length;
+        const hasEmptyThread = length > 0 && this._pattern[length - 1].length === 0;
+
+        if (hasEmptyThread) {
+            this._pattern.pop();
+        }
     }
 
     private redrawWhileMoving(): void {

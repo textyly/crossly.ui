@@ -29,20 +29,11 @@ What is left to make the editor usable. The grid works, but it does not appear w
 
 Done when a fresh clone starts with one command and shows the grid with the services behind the same address.
 
-### 2. Protect the core
+### 2. Keep your work
 
-- [ ] Tests for how stitching behaves now.
-- [ ] One pattern model that the stitches and the preview under the cursor both draw from. Today the logic is written twice.
-- [ ] Choosing thread width 10 gives 12, 12 gives 14 and 14 gives 16.
-- [ ] Drawing on a loaded pattern can add a visible stitch nobody drew, when the last thread has an odd number of points.
-- [ ] Changing the colour without drawing adds an empty thread. Empty paths are no longer saved, but the grid still keeps them until it has one model.
-- [x] Threads with the same colour and width are saved as one, so a name is lost. A thread is now told apart by name, colour and width.
-- [x] The validator never checks the Y coordinates. It now checks both, quickly, and names the first bad one. A drawing with no paths is valid, so undoing everything can still be saved.
+The editor connects to the services first, so that a person can come back to what they drew.
 
-Done when the tests pass with one model and these are fixed.
-
-### 3. Keep your work
-
+- [x] The bugs that would corrupt what gets saved are fixed, each with a test: thread width 10 was read as 12, drawing on a loaded pattern added a stitch nobody drew, and changing the colour without drawing left empty paths.
 - [ ] A patterns store: it converts between the grid's pattern and the data model, validates, sends one request at a time with the latest state last, and says whether it is saving, saved or failed. Right before its first save it asks the session store for a session, which is what the first stitch segment triggers.
 - [ ] Saving automatically, a few seconds after the last stitch.
 - [ ] A new pattern with a chosen size. Today it is always 1100 x 1100.
@@ -50,7 +41,7 @@ Done when the tests pass with one model and these are fixed.
 
 Done when a reload brings the drawing back.
 
-### 4. Google sign-in
+### 3. Google sign-in
 
 - [ ] Signing in and out.
 - [ ] Asking before switching to an existing account (`?signIn=confirm`), and saying when a sign-in fails (`?signIn=failed`).
@@ -58,7 +49,7 @@ Done when a reload brings the drawing back.
 
 Done when a person signs in and keeps their patterns.
 
-### 5. Look and phone use
+### 4. Look and phone use
 
 - [ ] The colour window fits a small screen.
 - [ ] The thread list does not depend on hovering.
@@ -66,6 +57,16 @@ Done when a person signs in and keeps their patterns.
 - [ ] The Home, User and Feedback windows have content, or are removed.
 
 Done when a pattern can be drawn and saved on a phone.
+
+### 5. Protect the core
+
+- [x] The first tests of how stitching behaves: drawing and the side of each segment, undo and redo, changing the thread, and loading a pattern and drawing on.
+- [ ] More tests, written before the model changes: moving, zooming and the preview under the cursor.
+- [ ] One pattern model that the stitches and the preview under the cursor both draw from. Today the logic is written twice.
+- [x] Threads with the same colour and width are saved as one, so a name is lost. A thread is now told apart by name, colour and width.
+- [x] The validator never checks the Y coordinates. It now checks both, quickly, and names the first bad one. A drawing with no paths is valid, so undoing everything can still be saved.
+
+Done when the tests pass with one model.
 
 ## Later
 

@@ -114,6 +114,7 @@ export abstract class StitchCanvas extends StitchCanvasBase {
 
         pattern.forEach((threadPath) => {
             this.useNewThread(threadPath.name, threadPath.color, threadPath.width);
+            lastDotIdx = undefined;
 
             const thread = this.getCurrentThread();
 
@@ -123,6 +124,7 @@ export abstract class StitchCanvas extends StitchCanvasBase {
             for (let index = 0; index < threadPath.length; index++) {
                 thread.pushDotIndex(srcX[index], srcY[index]);
                 this.changeCanvasSide();
+                lastDotIdx = { dotX: srcX[index], dotY: srcY[index] };
             }
         });
 
@@ -134,6 +136,7 @@ export abstract class StitchCanvas extends StitchCanvasBase {
         this.currentSide = CanvasSide.Back;
         this._redoPattern = undefined;
 
+        this.dropEmptyThread();
         this.createThread(name, color, width);
     }
 
@@ -309,6 +312,15 @@ export abstract class StitchCanvas extends StitchCanvasBase {
             super.invokeDrawSegment(segment, density);
 
             this.changeCanvasSide();
+        }
+    }
+
+    private dropEmptyThread(): void {
+        const length = this._pattern.length;
+        const hasEmptyThread = length > 0 && this._pattern[length - 1].length === 0;
+
+        if (hasEmptyThread) {
+            this._pattern.pop();
         }
     }
 
