@@ -1,5 +1,6 @@
 import { Menus } from "./menu/menus.js";
 import { Dialogs } from "./dialog/dialog.js";
+import { StoresFactory } from "./stores/factory.js";
 import { BackendFactory } from "./backend/factory.js";
 import { MenuCanvasHandler } from "./handlers/menuCanvas.js";
 import { MenuDialogHandler } from "./handlers/menuDialog.js";
@@ -29,4 +30,7 @@ w.crosslyAnimationFactory = animationFactory;
 const backendFactory = new BackendFactory();
 const backend = backendFactory.create(window);
 
-backend.auth.startSession().catch((error) => console.error("crossly: the session could not be started", error));
+const storesFactory = new StoresFactory();
+const stores = storesFactory.create(backend);
+
+stores.session.restore().catch((error) => console.error("crossly: the session could not be restored", error));

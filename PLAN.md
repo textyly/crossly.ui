@@ -11,6 +11,7 @@ What is left to make the editor usable. The grid works, but it does not appear w
 - A drawing is saved automatically.
 - The services are called at `/api/v1/...` on the editor's own address (hub decision 0002).
 - Layers: menus, dialogs and the canvas never call a service. Handlers connect them through events to stores (session, patterns), and the stores use the clients. A store converts and validates, keeps requests in order and decides what each error means.
+- The backend is used lazily. No guest is created until there is something to keep: the first stitch segment, not the first click. A returning visitor is recognised with `GET /me`, which writes nothing.
 
 ## Steps
 
@@ -20,7 +21,7 @@ What is left to make the editor usable. The grid works, but it does not appear w
 - [ ] The grid draws at once. The guest session is made in the background (`POST /api/v1/auth/session`), and drawing works if it fails.
 - [ ] Relative addresses, and Docker Compose running the editor and the services behind one address.
 - [x] Clients for auth, preferences and patterns, with unit tests, checked against the real services. The latest contract packages. The console commands and the unused service code are removed.
-- [ ] A session store: it starts the session in the background, knows who is signed in, reads the result of a sign-in, and reports a lost session (`401`) without creating a new guest.
+- [x] A session store: on load it recognises a returning visitor without writing anything and rolls their session forward, it creates a guest only when asked (`ensure()`), it reads the result of a sign-in, and it reports a lost session (`401`) without creating a new guest.
 - [ ] CI, `README.md`, `CONTRIBUTING.md` and `AGENTS.md` like the other repositories.
 - [ ] Deployment, by whoever operates an instance: one public address for the editor and the services.
 
@@ -40,7 +41,7 @@ Done when the tests pass with one model and these are fixed.
 
 ### 3. Keep your work
 
-- [ ] A patterns store: it converts between the grid's pattern and the data model, validates, sends one request at a time with the latest state last, and says whether it is saving, saved or failed.
+- [ ] A patterns store: it converts between the grid's pattern and the data model, validates, sends one request at a time with the latest state last, and says whether it is saving, saved or failed. Right before its first save it asks the session store for a session, which is what the first stitch segment triggers.
 - [ ] Saving automatically, a few seconds after the last stitch.
 - [ ] A new pattern with a chosen size. Today it is always 1100 x 1100.
 - [ ] The list of patterns: open, rename and delete.
@@ -51,6 +52,7 @@ Done when a reload brings the drawing back.
 
 - [ ] Signing in and out.
 - [ ] Asking before switching to an existing account (`?signIn=confirm`), and saying when a sign-in fails (`?signIn=failed`).
+- [ ] When a visit finds no session but this browser has signed in before (cookies cleared, a year away, an expired session), offering "Sign in to see your patterns" before the person starts drawing. The browser keeps one flag in its local storage for this, with nothing secret in it.
 
 Done when a person signs in and keeps their patterns.
 
