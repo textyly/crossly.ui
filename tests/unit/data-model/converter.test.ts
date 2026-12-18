@@ -2,6 +2,7 @@ import { expect } from 'chai';
 import { blue, fabric, red } from './consts.js';
 import { createPath, createPattern, createZigZag } from './mocks.js';
 import { Converter } from '../../../src/code/data-model/converter.js';
+import { DataModelValidator } from '@textyly/crossly-private-persistence-contracts';
 
 const square = [[0, 0], [2, 2], [2, 0], [0, 2]] as [number, number][];
 
@@ -132,6 +133,27 @@ describe('converter', () => {
         const model = converter.convertToDataModel('a', createPattern(createPath(blue, square)));
 
         expect(() => converter.convertToCrosslyPattern({ ...model, version: '0.0.0.2' })).to.throw(/version/);
+    });
+
+    describe('makes data models that the shared rules accept', () => {
+        const rules = new DataModelValidator();
+
+        const drawings = {
+            'one path': createPattern(createPath(blue, square)),
+            'two threads': createPattern(createPath(blue, square), createPath(red, [[4, 4], [6, 6]])),
+            'threads that differ only by name': createPattern(createPath(blue, square), createPath({ ...blue, name: 'DMC 322' }, square)),
+            'a drawing with empty paths': createPattern(createPath(red, []), createPath(blue, square), createPath(red, [[4, 4]])),
+            'nothing drawn': createPattern(createPath(blue, [])),
+            'a very long path': createPattern(createZigZag(blue, 300000)),
+        };
+
+        Object.entries(drawings).forEach(([what, pattern]) => {
+            it(what, () => {
+                const model = converter.convertToDataModel('a', pattern);
+
+                expect(rules.validate(model)).to.equal(undefined);
+            });
+        });
     });
 
     it('converts a very long path', () => {
