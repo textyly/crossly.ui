@@ -6,6 +6,20 @@ describe('config factory', () => {
         const configFactory = new ConfigFactory();
         const config = configFactory.create();
 
-        expect(config).not.equal(undefined);
+        expect(config.canvas).not.equal(undefined);
+    });
+
+    it('gives up on a request after a minute', () => {
+        const configFactory = new ConfigFactory();
+        const config = configFactory.create();
+
+        expect(config.http.timeoutMs).to.equal(60000);
+    });
+
+    it('saves every 30 seconds', () => {
+        const configFactory = new ConfigFactory();
+        const config = configFactory.create();
+
+        expect(config.pattern.saveIntervalMs).to.equal(30000);
     });
 });

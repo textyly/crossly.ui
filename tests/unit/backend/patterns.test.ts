@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import { model } from './consts.js';
+import { patient, model } from './consts.js';
 import { createFetcher, empty, json } from './mocks.js';
 import { HttpClient } from '../../../src/code/backend/http/httpClient.js';
 import { PatternsClient } from '../../../src/code/backend/patterns/patternsClient.js';
@@ -30,7 +30,7 @@ describe('patterns client', () => {
     it('lists the summaries', async () => {
         const summary = { id: 'a', name: 'n', columns: 10, rows: 10, updatedAt: '2026-12-18T00:00:00.000Z' };
         const { fetcher, requests } = createFetcher(() => json({ patterns: [summary] }));
-        const patterns = new PatternsClient(new HttpClient(fetcher), new GzipCompressor());
+        const patterns = new PatternsClient(new HttpClient(fetcher, patient), new GzipCompressor());
 
         const answer = await patterns.list();
 
@@ -42,7 +42,7 @@ describe('patterns client', () => {
         const compressor = new GzipCompressor();
         const compressed = await compressor.compress(model);
         const { fetcher, requests } = createFetcher(() => new Response(compressed));
-        const patterns = new PatternsClient(new HttpClient(fetcher), compressor);
+        const patterns = new PatternsClient(new HttpClient(fetcher, patient), compressor);
 
         const answer = await patterns.get('abc');
 
@@ -52,7 +52,7 @@ describe('patterns client', () => {
 
     it('creates a pattern from packed bytes and answers its id', async () => {
         const { fetcher, requests } = createFetcher(() => json({ id: 'new-id' }, 201));
-        const patterns = new PatternsClient(new HttpClient(fetcher), new GzipCompressor());
+        const patterns = new PatternsClient(new HttpClient(fetcher, patient), new GzipCompressor());
 
         const id = await patterns.create(model);
 
@@ -64,7 +64,7 @@ describe('patterns client', () => {
 
     it('replaces a pattern with PUT', async () => {
         const { fetcher, requests } = createFetcher(() => empty(200));
-        const patterns = new PatternsClient(new HttpClient(fetcher), new GzipCompressor());
+        const patterns = new PatternsClient(new HttpClient(fetcher, patient), new GzipCompressor());
 
         await patterns.replace('abc', model);
 
@@ -75,7 +75,7 @@ describe('patterns client', () => {
 
     it('renames a pattern with the field the service expects', async () => {
         const { fetcher, requests } = createFetcher(() => empty(200));
-        const patterns = new PatternsClient(new HttpClient(fetcher), new GzipCompressor());
+        const patterns = new PatternsClient(new HttpClient(fetcher, patient), new GzipCompressor());
 
         await patterns.rename('abc', 'new name');
 
@@ -86,7 +86,7 @@ describe('patterns client', () => {
 
     it('removes a pattern', async () => {
         const { fetcher, requests } = createFetcher(() => empty(204));
-        const patterns = new PatternsClient(new HttpClient(fetcher), new GzipCompressor());
+        const patterns = new PatternsClient(new HttpClient(fetcher, patient), new GzipCompressor());
 
         await patterns.remove('abc');
 
@@ -96,7 +96,7 @@ describe('patterns client', () => {
 
     it('does not let an id change the address', async () => {
         const { fetcher, requests } = createFetcher(() => empty(204));
-        const patterns = new PatternsClient(new HttpClient(fetcher), new GzipCompressor());
+        const patterns = new PatternsClient(new HttpClient(fetcher, patient), new GzipCompressor());
 
         await patterns.remove('../preferences');
 
@@ -105,7 +105,7 @@ describe('patterns client', () => {
 
     it('throws an error with the status when the pattern is not there', async () => {
         const { fetcher } = createFetcher(() => json({ error: 'no such pattern' }, 404));
-        const patterns = new PatternsClient(new HttpClient(fetcher), new GzipCompressor());
+        const patterns = new PatternsClient(new HttpClient(fetcher, patient), new GzipCompressor());
 
         const error = await patterns.get('abc').catch((caught) => caught);
 

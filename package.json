@@ -14,7 +14,7 @@
     "start": "npm run build && npm run services && npm run watch:copy",
     "compile:tests": "tsc --version && tsc -p tsconfig.test.json",
     "build:tests": "npm run build && npm run compile:tests",
-    "test": "npm run build:tests && mocha 'dist-tests/tests/**/*.test.js'",
+    "test": "npm run build:tests && mocha \"dist-tests/tests/**/*.test.js\"",
     "clear": "node ./scripts/clear.js"
   },
   "repository": {

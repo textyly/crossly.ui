@@ -6,14 +6,16 @@ One question decides where a test goes: does it need something running? No: it i
 
 | Kind | Folder | What it covers | Needs | Command |
 |---|---|---|---|---|
-| Unit | `unit/backend/` | the clients of the services, with a fake `fetch`: addresses, bodies, errors, and the gzip of a pattern | nothing | `npm test` |
-| Unit | `unit/stores/` | the session store: what it asks, when it creates a guest, and how it reacts to a lost session | nothing | `npm test` |
-| Unit | `unit/data-model/` | the converter between the canvas pattern and the data model, and the validator, including that everything the converter makes passes the shared rules | nothing | `npm test` |
-| Unit | `unit/config/` | the configuration of the canvas | nothing | `npm test` |
+| Unit | `unit/backend/` | the clients of the services, with a fake `fetch`: addresses, bodies, errors, the timeout, and the gzip of a pattern | nothing | `npm test` |
+| Unit | `unit/stores/` | the session store: what it asks, when it creates a guest, and how it reacts to a lost session. The pattern store: when it saves, what it sends, and what it does after a failure | nothing | `npm test` |
+| Unit | `unit/canvas/` | how stitching behaves, with a fake input | nothing | `npm test` |
+| Unit | `unit/dialog/` | reading the thread width of the colour window | nothing | `npm test` |
+| Unit | `unit/data-model/` | the converter between the canvas pattern and the data model, including that everything it makes passes the shared rules | nothing | `npm test` |
+| Unit | `unit/config/` | the configuration of the editor | nothing | `npm test` |
 | Unit | `unit/documentation.test.ts` | that the links in the documentation work | nothing | `npm test` |
 | Smoke | in [`../.github/workflows/`](../.github/workflows/README.md) | the built image, started read-only and called | GitHub | runs on every pull request |
 
-Inside `unit/`, a folder per part of the editor. The grid itself has no tests yet: step 2 of [`../PLAN.md`](../PLAN.md) adds them before the code changes.
+Inside `unit/`, a folder per part of the editor. The grid is tested for stitching only: the last step of [`../PLAN.md`](../PLAN.md) adds the rest before the code changes.
 
 `npm test` builds everything first. To run the tests without the full build, run `npm run compile:tests` and then `npx mocha 'dist-tests/tests/**/*.test.js'`, as CI does.
 

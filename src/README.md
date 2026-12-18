@@ -11,7 +11,7 @@ canvas/virtual/         holds the geometry and the state: which dot, which stitc
 canvas/drawing/         renders what the virtual canvases tell it: raster for fabric and stitches, SVG for the cue
 canvas/crossly/         ties the layers into one canvas and builds it from the page
 menu/ and dialog/       the buttons and windows of the page; they only raise events
-handlers/               connect menus, dialogs and the canvas to each other through events
+handlers/               connect menus, dialogs, the canvas and the stores through events
 stores/                 decide what a result or an error means
 backend/                the clients of the services: requests and nothing more
 ```
@@ -23,9 +23,9 @@ A part of the page never calls a service. A handler passes its event to a store,
 | Folder | What it is for |
 |---|---|
 | `canvas/utilities/` | the typed arrays that hold dots and thread paths, so a redraw creates no objects, and the pattern generator behind the "fill" feature |
-| `data-model/` | turns the canvas pattern into the pattern data model and back, and checks a data model with the shared rules from the contracts |
+| `data-model/` | turns the canvas pattern into the pattern data model and back |
 | `animation/` | plays a pattern back on the canvas, stitch by stitch |
-| `config/` | the numbers that shape the grid: spacing, dot and thread sizes, zoom steps |
+| `config/` | the numbers of the editor: spacing, dot and thread sizes, zoom steps and how often a drawing is saved |
 | `messaging/` | the small event channels that the layers talk through |
 | `general/` | the `Base` class: an object that can be disposed and unsubscribes what it listened to |
 | `asserts/` | the checks that throw with a clear message |

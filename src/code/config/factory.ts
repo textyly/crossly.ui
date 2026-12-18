@@ -5,10 +5,35 @@ import {
     StitchCanvasConfig,
     FabricCanvasConfig,
     CrosslyCanvasConfig,
+    PatternConfig,
+    CrosslyConfig,
+    HttpConfig,
 } from "../config/types.js";
 
 export class ConfigFactory {
-    public create(): CrosslyCanvasConfig {
+    public create(): CrosslyConfig {
+        const http = this.createHttpConfig();
+        const canvas = this.createCanvasConfig();
+        const pattern = this.createPatternConfig();
+
+        return { http, canvas, pattern };
+    }
+
+    private createHttpConfig(): HttpConfig {
+        const httpConfig = {
+            timeoutMs: 60000
+        };
+        return httpConfig;
+    }
+
+    private createPatternConfig(): PatternConfig {
+        const patternConfig = {
+            saveIntervalMs: 30000
+        };
+        return patternConfig;
+    }
+
+    private createCanvasConfig(): CrosslyCanvasConfig {
         const columns = 1100;
         const rows = 1100;
 

@@ -11,3 +11,6 @@ export const model: CrosslyDataModel = {
 export const session = { clientId: 'client-1', guest: true };
 
 export const pageAddress = 'https://crossly.example/';
+
+export const patient = { timeoutMs: 60000 };
+export const hasty = { timeoutMs: 5 };
