@@ -1,6 +1,7 @@
-import { dataModelVersion, minPathPoints } from './consts.js';
+import { minPathPoints } from './consts.js';
 import type { IStitchThreadPath } from '../canvas/utilities/arrays/types.js';
 import { StitchThreadPath } from '../canvas/utilities/arrays/thread/stitch.js';
+import { dataModelVersion } from '@textyly/crossly-private-persistence-contracts';
 import type { CrosslyCanvasPattern, FabricPattern, StitchPattern } from '../canvas/types.js';
 import type {
     IConverter,

@@ -20,7 +20,6 @@ export type PatternDataModel = Array<ThreadPathDataModel>;
 
 export interface IValidator {
     validateDataModel(dataModel: CrosslyDataModel): void;
-    validateCrosslyPattern(pattern: CrosslyCanvasPattern): void;
 }
 
 export interface IConverter {
