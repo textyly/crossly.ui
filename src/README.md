@@ -1,0 +1,41 @@
+# The editor's code
+
+`index.html` is the page, `styles/` and `icons/` dress it, and `code/` is the TypeScript that becomes the one script of the page. [`../scripts/bundle.js`](../scripts/bundle.js) bundles it from `code/main.ts`.
+
+## How a click travels
+
+```
+main.ts                 creates the pieces and connects them
+canvas/input/           turns pointer, wheel and touch events into positions
+canvas/virtual/         holds the geometry and the state: which dot, which stitch, how far zoomed
+canvas/drawing/         renders what the virtual canvases tell it: raster for fabric and stitches, SVG for the cue
+canvas/crossly/         ties the layers into one canvas and builds it from the page
+menu/ and dialog/       the buttons and windows of the page; they only raise events
+handlers/               connect menus, dialogs and the canvas to each other through events
+stores/                 decide what a result or an error means
+backend/                the clients of the services: requests and nothing more
+```
+
+A part of the page never calls a service. A handler passes its event to a store, and the store uses a client.
+
+## Where the rest is
+
+| Folder | What it is for |
+|---|---|
+| `canvas/utilities/` | the typed arrays that hold dots and thread paths, so a redraw creates no objects, and the pattern generator behind the "fill" feature |
+| `data-model/` | turns the canvas pattern into the pattern data model and back, and checks a data model with the shared rules from the contracts |
+| `animation/` | plays a pattern back on the canvas, stitch by stitch |
+| `config/` | the numbers that shape the grid: spacing, dot and thread sizes, zoom steps |
+| `messaging/` | the small event channels that the layers talk through |
+| `general/` | the `Base` class: an object that can be disposed and unsubscribes what it listened to |
+| `asserts/` | the checks that throw with a clear message |
+| `utilities.ts/` | helpers for finding elements of the page |
+| `types.ts` | the few types that every layer shares |
+
+## Rules for this folder
+
+- A layer talks to the next one through an interface, declared in its `types.ts`.
+- `main.ts` only wires. A job gets its own class or file.
+- The virtual canvases never draw, and the drawing canvases know no grid maths.
+- A client in `backend/` has no state and makes no decision about an error. The status is in the `HttpError`, and a store decides.
+- The pattern data model and its rules come from the contracts package. Do not write a second copy.
