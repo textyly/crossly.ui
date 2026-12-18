@@ -1,25 +1,26 @@
-import type { CrosslyDataModel } from "@textyly/crossly-private-persistence-contracts";
-import { ICompressor } from "./types.js";
+import { gzipFormat } from './consts.js';
+import type { ICompressor } from './types.js';
+import type { CrosslyDataModel } from '@textyly/crossly-private-persistence-contracts';
 
-/**
- * Default {@link ICompressor} using the browser's `CompressionStream`/
- * `DecompressionStream`. The wire format is a gzip-compressed JSON serialization
- * of the data model — the same format crossly.private.persistence.service expects.
- */
 export class GzipCompressor implements ICompressor {
-    public async compress(dataModel: CrosslyDataModel): Promise<Uint8Array> {
-        const input = new TextEncoder().encode(JSON.stringify(dataModel));
+    public async compress(model: CrosslyDataModel): Promise<Blob> {
+        const json = JSON.stringify(model);
+        const parts = [json];
+        const text = new Blob(parts);
 
-        const stream = new Blob([input]).stream().pipeThrough(new CompressionStream("gzip"));
-        const buffer = await new Response(stream).arrayBuffer();
+        const compression = new CompressionStream(gzipFormat);
+        const stream = text.stream().pipeThrough(compression);
+        const response = new Response(stream);
 
-        return new Uint8Array(buffer);
+        return response.blob();
     }
 
-    public async decompress(stream: ReadableStream<Uint8Array>): Promise<CrosslyDataModel> {
-        const decompressed = stream.pipeThrough(new DecompressionStream("gzip"));
-        const text = await new Response(decompressed).text();
+    public async decompress(compressed: Blob): Promise<CrosslyDataModel> {
+        const decompression = new DecompressionStream(gzipFormat);
+        const stream = compressed.stream().pipeThrough(decompression);
+        const response = new Response(stream);
+        const json = await response.text();
 
-        return JSON.parse(text) as CrosslyDataModel;
+        return JSON.parse(json) as CrosslyDataModel;
     }
 }

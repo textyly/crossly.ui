@@ -1,0 +1,71 @@
+# Plan
+
+What is left to make the editor usable. The grid works, but it does not appear without the sign-in service, saving does not work and most screens are empty.
+
+## Decisions
+
+- A minimal UI in plain TypeScript, without a framework: fast to serve and simple to read. Windows use the browser's `<dialog>`.
+- `esbuild` builds one script file. The editor ships no third-party code.
+- The grid stays. The code around it changes.
+- A new visitor lands on a blank grid.
+- A drawing is saved automatically.
+- The services are called at `/api/v1/...` on the editor's own address (hub decision 0002).
+- Layers: menus, dialogs and the canvas never call a service. Handlers connect them through events to stores (session, patterns), and the stores use the clients. A store converts and validates, keeps requests in order and decides what each error means.
+
+## Steps
+
+### 1. Make it start
+
+- [ ] The development tools and `esbuild`; one script file.
+- [ ] The grid draws at once. The guest session is made in the background (`POST /api/v1/auth/session`), and drawing works if it fails.
+- [ ] Relative addresses, and Docker Compose running the editor and the services behind one address.
+- [x] Clients for auth, preferences and patterns, with unit tests, checked against the real services. The latest contract packages. The console commands and the unused service code are removed.
+- [ ] A session store: it starts the session in the background, knows who is signed in, reads the result of a sign-in, and reports a lost session (`401`) without creating a new guest.
+- [ ] CI, `README.md`, `CONTRIBUTING.md` and `AGENTS.md` like the other repositories.
+- [ ] Deployment, by whoever operates an instance: one public address for the editor and the services.
+
+Done when a fresh clone starts with one command and shows the grid with a guest session.
+
+### 2. Protect the core
+
+- [ ] Tests for how stitching behaves now.
+- [ ] One pattern model that the stitches and the preview under the cursor both draw from. Today the logic is written twice.
+- [ ] Choosing thread width 10 gives 12, 12 gives 14 and 14 gives 16.
+- [ ] Drawing on a loaded pattern can add a visible stitch nobody drew, when the last thread has an odd number of points.
+- [ ] Changing the colour without drawing adds an empty thread.
+- [ ] Threads with the same colour and width are saved as one, so a name is lost.
+- [ ] The validator never checks the Y coordinates.
+
+Done when the tests pass with one model and these are fixed.
+
+### 3. Keep your work
+
+- [ ] A patterns store: it converts between the grid's pattern and the data model, validates, sends one request at a time with the latest state last, and says whether it is saving, saved or failed.
+- [ ] Saving automatically, a few seconds after the last stitch.
+- [ ] A new pattern with a chosen size. Today it is always 1100 x 1100.
+- [ ] The list of patterns: open, rename and delete.
+
+Done when a reload brings the drawing back.
+
+### 4. Google sign-in
+
+- [ ] Signing in and out.
+- [ ] Asking before switching to an existing account (`?signIn=confirm`), and saying when a sign-in fails (`?signIn=failed`).
+
+Done when a person signs in and keeps their patterns.
+
+### 5. Look and phone use
+
+- [ ] The colour window fits a small screen.
+- [ ] The thread list does not depend on hovering.
+- [ ] Real default threads instead of the test ones.
+- [ ] The Home, User and Feedback windows have content, or are removed.
+
+Done when a pattern can be drawn and saved on a phone.
+
+## Later
+
+- [ ] One shared library for the pattern types and their validation, used by the editor and the patterns service.
+- [ ] Telemetry from the editor, connected to the services' traces.
+- [ ] Sharing a pattern by link.
+- [ ] Preferences, such as the theme, kept with the preferences service.
