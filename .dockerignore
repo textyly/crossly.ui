@@ -4,7 +4,6 @@
 node_modules
 dist
 dist-tests
-doc
 tests
 Dockerfile
 .dockerignore

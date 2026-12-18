@@ -1,4 +1,65 @@
-# crossly.ui
-A modern web embroidery application
+# Crossly editor
 
-TBD !!!
+The web editor of Crossly, an open-source tool for designing cross-stitch patterns and keeping traditional embroidery as digital cultural heritage. It is one of the Crossly repositories: see the [hub](https://github.com/textyly/crossly) for the whole picture.
+
+A pattern is not a picture of coloured squares. It is the path of the needle, so the editor shows the front and the back of the fabric and keeps how a piece was made.
+
+It runs in the browser, in plain TypeScript with no framework. The browser downloads one script, and the editor calls the Crossly services (Auth, Preferences and Patterns) at the same address it was served from.
+
+## What works today
+
+The grid: drawing with the needle, thread colours, zoom, moving the fabric, undo and redo, and the front and back views side by side. Saving, opening and signing in are not connected yet: [`PLAN.md`](PLAN.md) lists the steps.
+
+## Build it first
+
+After cloning, open this folder itself in VS Code (not a folder above it) and press **Ctrl+Shift+B** and choose `build:tests`. In a terminal it is:
+
+```
+npm run build:tests
+```
+
+It installs the packages, type-checks and bundles the editor, and compiles the tests, so type errors show in the **Problems** panel. It needs Node 26, the version CI and the image use, not Docker.
+
+## Run it
+
+You also need Docker running.
+
+```
+npm start
+```
+
+It builds the editor, starts the whole stack with Docker Compose, and then watches your changes: a saved file rebuilds the bundle and reloads the page. The stack is the Auth, Preferences and Patterns services, each with its own database, and a gateway that serves the editor and forwards `/api/v1/...` to the services, like the cluster does.
+
+Open `http://localhost:5000`. To debug, keep `npm start` running, choose **debug** in the **Run and Debug** panel and press **F5**. Breakpoints work in the `.ts` files.
+
+To stop the watcher, press Ctrl+C. To stop the stack, run `docker compose stop`. To delete it with its data, run `docker compose down -v`. To start only the stack, run `npm run services`.
+
+## Test it
+
+```
+npm test
+```
+
+It builds everything first and needs nothing running. See [`tests/`](tests/README.md).
+
+## Settings
+
+The editor has no settings to supply. It calls the services at relative addresses (`/api/v1/auth`, `/api/v1/preferences`, `/api/v1/patterns`), so the same image works on a laptop and in a cluster. How wide a dot is, how much a zoom step changes and the like are values in [`src/code/config/`](src/code/config/factory.ts).
+
+## Where to look
+
+| Folder | What is there |
+|---|---|
+| [`src/`](src/README.md) | the editor's code |
+| [`tests/`](tests/README.md) | the tests |
+| [`deploy/`](deploy/README.md) | how it is deployed to Kubernetes |
+| [`.github/workflows/`](.github/workflows/README.md) | what CI checks and publishes |
+| `docker/` | the web server of the image (`nginx.conf`) and the gateway of the local stack (`gateway.conf`) |
+| `scripts/` | the bundle, the copy of the static files and the file watcher |
+| `compose.yaml` | the local stack that `npm start` runs |
+
+To change something, read [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[Apache-2.0](LICENSE)
