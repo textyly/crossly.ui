@@ -1,6 +1,5 @@
-import { IFabricDotArray } from "../utilities/arrays/types.js";
-import { FabricThreadArray } from "../utilities/arrays/thread/fabric.js";
 import { Listener, VoidListener, VoidUnsubscribe } from "../../types.js";
+import { IFabricDotArray, IFabricThreadArray } from "../utilities/arrays/types.js";
 import {
     Id,
     CueDot,
@@ -42,7 +41,7 @@ export interface ICueCanvas extends IVirtualCanvas {
 
     onDrawSegment(listener: DrawCueSegmentListener): VoidUnsubscribe;
     onDrawDashSegment(listener: DrawCueSegmentListener): VoidUnsubscribe;
-    
+
     onMoveSegment(listener: MoveCueSegmentListener): VoidUnsubscribe;
     onRemoveSegment(listener: RemoveCueSegmentListener): VoidUnsubscribe;
 }
@@ -95,7 +94,7 @@ export type ChangeFabricListener = Listener<ChangeFabricEvent>;
 export type DrawFabricDotsEvent = { dots: IFabricDotArray; };
 export type DrawFabricDotsListener = Listener<DrawFabricDotsEvent>;
 
-export type DrawFabricThreadsEvent = { threads: FabricThreadArray; };
+export type DrawFabricThreadsEvent = { threads: IFabricThreadArray; };
 export type DrawFabricThreadsListener = Listener<DrawFabricThreadsEvent>;
 
 export type DrawFabricBackgroundEvent = { color: string; };

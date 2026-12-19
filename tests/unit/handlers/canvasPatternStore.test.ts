@@ -1,0 +1,39 @@
+import { expect } from 'chai';
+import type { ICrosslyCanvasFacade } from '../../../src/code/canvas/types.js';
+import type { IPatternStore } from '../../../src/code/stores/pattern/types.js';
+import { CanvasPatternStoreHandler } from '../../../src/code/handlers/canvasPatternStore.js';
+
+describe('canvas and pattern store handler', () => {
+    function createHandler() {
+        const listeners: { fabric?: () => void; stitch?: () => void } = {};
+        const canvas = {
+            pattern: 'first',
+            onChangeFabric: (listener: () => void) => { listeners.fabric = listener; return () => () => {}; },
+            onChangeStitchPattern: (listener: () => void) => { listeners.stitch = listener; return () => () => {}; },
+        };
+        const changes: unknown[] = [];
+        const store = { change: (drawing: unknown) => changes.push(drawing) };
+
+        new CanvasPatternStoreHandler(canvas as unknown as ICrosslyCanvasFacade, store as unknown as IPatternStore);
+
+        return { canvas, listeners, changes };
+    }
+
+    it('tells the store about a change of the fabric and of the stitches', () => {
+        const { listeners, changes } = createHandler();
+
+        listeners.fabric?.();
+        listeners.stitch?.();
+
+        expect(changes).to.have.length(2);
+    });
+
+    it('asks the canvas for its pattern at the time of each change', () => {
+        const { canvas, listeners, changes } = createHandler();
+
+        canvas.pattern = 'second';
+        listeners.stitch?.();
+
+        expect(changes).to.deep.equal(['second']);
+    });
+});

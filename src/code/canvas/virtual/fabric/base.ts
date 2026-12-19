@@ -5,8 +5,7 @@ import { IInputCanvas } from "../../input/types.js";
 import { CanvasConfig } from "../../../config/types.js";
 import { Messaging4 } from "../../../messaging/impl.js";
 import { IMessaging4 } from "../../../messaging/types.js";
-import { IFabricDotArray } from "../../utilities/arrays/types.js";
-import { FabricThreadArray } from "../../utilities/arrays/thread/fabric.js";
+import { IFabricDotArray, IFabricThreadArray } from "../../utilities/arrays/types.js";
 import {
     IFabricCanvas,
     ChangeFabricEvent,
@@ -39,7 +38,7 @@ export abstract class FabricCanvasBase extends VirtualCanvasBase implements IFab
         return this.messaging.listenOnChannel3(listener);
     }
 
-    public onDrawBackground(listener:  DrawFabricBackgroundListener): VoidUnsubscribe {
+    public onDrawBackground(listener: DrawFabricBackgroundListener): VoidUnsubscribe {
         return this.messaging.listenOnChannel4(listener);
     }
 
@@ -59,7 +58,7 @@ export abstract class FabricCanvasBase extends VirtualCanvasBase implements IFab
         this.messaging.sendToChannel2(event);
     }
 
-    protected invokeDrawThreads(threads: FabricThreadArray): void {
+    protected invokeDrawThreads(threads: IFabricThreadArray): void {
         const event = { threads };
         this.messaging.sendToChannel3(event);
     }
@@ -68,4 +67,4 @@ export abstract class FabricCanvasBase extends VirtualCanvasBase implements IFab
         const event = { color };
         this.messaging.sendToChannel4(event);
     }
-} 
+}

@@ -15,8 +15,8 @@ In addition:
 ## Architecture rules worth knowing
 
 - **Virtual versus drawing canvases.** A virtual canvas holds all geometry and state and never draws. A drawing canvas only renders what the virtual canvas notifies it about and knows nothing about grid maths.
-- **Layers.** Menus, dialogs and the canvas never call a service. Handlers connect them to stores, and stores use the clients in `src/code/backend/`.
-- **Lazy backend.** Opening the editor writes nothing. The session store only asks who is signed in. A guest is created by `ensure()`, which the patterns store will call before its first save.
+- **Layers.** Menus, dialogs and the canvas never call a service. Handlers connect them to stores, and stores use the clients in `src/code/backend/`, for saved patterns through `src/code/repositories/`.
+- **Lazy backend.** Opening the editor writes nothing. The session store only asks who is signed in. A guest is created by `ensure()`, which the pattern store calls before its first save.
 - **The pattern.** A pattern is an ordered list of needle paths, each a sequence of dot indexes, not named stitches. A path starts at the back, and its segments alternate back and front, so adding or removing one point flips the side of every later segment. The fine grid has `2 * columns - 1` by `2 * rows - 1` dots: even indexes are visible holes and odd indexes lie between them. Do not classify stitches anywhere in the editor.
 - **The data model and its rules** come from `@textyly/crossly-private-persistence-contracts`. Do not write a second copy of a rule.
 - **One address.** The editor calls `/api/v1/<service>` at its own address, with relative URLs. Do not add a service address or a CORS setting.

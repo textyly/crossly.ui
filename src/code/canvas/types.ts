@@ -66,10 +66,6 @@ export interface IBackSideView {
     hide(): void;
 }
 
-export interface ICrosslyCanvasObserver {
-    onChange(listener: CrosslyCanvasChangeListener): VoidUnsubscribe;
-}
-
 export enum CanvasSide {
     Front,
     Back,
@@ -89,5 +85,3 @@ export type BoundsChangeEvent = { bounds: Bounds };
 export type BoundsChangeListener = Listener<BoundsChangeEvent>;
 
 export type CrosslyCanvasPattern = { fabric: FabricPattern; stitch: StitchPattern; };
-export type CrosslyCanvasChangeEvent = { pattern: CrosslyCanvasPattern; }
-export type CrosslyCanvasChangeListener = Listener<CrosslyCanvasChangeEvent>;

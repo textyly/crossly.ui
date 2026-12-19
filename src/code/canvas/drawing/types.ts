@@ -1,6 +1,5 @@
 import { Density } from "../virtual/types.js";
-import { IFabricDotArray } from "../utilities/arrays/types.js";
-import { FabricThreadArray } from "../utilities/arrays/thread/fabric.js";
+import { IFabricDotArray, IFabricThreadArray } from "../utilities/arrays/types.js";
 import { CueSegment, Dot, ICanvas, StitchPattern, StitchSegment } from "../types.js";
 
 export type SvgDot = SVGCircleElement;
@@ -18,7 +17,7 @@ export interface IRasterDrawingCanvas extends ICanvas {
 
 export interface IFabricRasterDrawingCanvas extends IRasterDrawingCanvas {
     drawDots(dots: IFabricDotArray): void;
-    drawLines(threads: FabricThreadArray): void;
+    drawLines(threads: IFabricThreadArray): void;
     drawBackgroundColor(color: string): void;
 }
 

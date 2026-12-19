@@ -10,7 +10,7 @@ What is left to make the editor usable. The grid works, but it does not appear w
 - A new visitor lands on a blank grid.
 - A drawing is saved automatically.
 - The services are called at `/api/v1/...` on the editor's own address (hub decision 0002).
-- Layers: menus, dialogs and the canvas never call a service. Handlers connect them through events to stores (session, pattern), and the stores use the clients. A store converts and validates, keeps requests in order and decides what each error means.
+- Layers: menus, dialogs and the canvas never call a service. Handlers connect them through events to stores (session, pattern), and the stores use the clients. A repository converts between the grid's drawing and the data model and validates it. A store keeps requests in order and decides what each error means.
 - The backend is used lazily. No guest is created until there is something to keep: the first stitch segment, not the first click. A returning visitor is recognised with `GET /me`, which writes nothing.
 
 ## Steps
@@ -34,7 +34,7 @@ Done when a fresh clone starts with one command and shows the grid with the serv
 The editor connects to the services first, so that a person can come back to what they drew.
 
 - [x] The bugs that would corrupt what gets saved are fixed, each with a test: thread width 10 was read as 12, drawing on a loaded pattern added a stitch nobody drew, and changing the colour without drawing left empty paths.
-- [x] A pattern store: it converts the grid's pattern to the data model, validates it, sends one request at a time, and keeps a failed save for the next round. Right before its first save it asks the session store for a session, which is what the first stitch segment triggers.
+- [x] A patterns repository converts the grid's drawing to the data model and validates it. A pattern store sends one request at a time and keeps a failed save for the next round. Right before its first save it asks the session store for a session, which is what the first stitch segment triggers.
 - [x] Saving automatically: every 30 seconds, when something changed. The interval is in `ConfigFactory`.
 - [ ] A returning visitor's most recent pattern opens by itself.
 - [ ] Showing whether the drawing is saving, saved or not saved.

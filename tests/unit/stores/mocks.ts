@@ -2,6 +2,7 @@ import { HttpError } from '../../../src/code/backend/http/httpError.js';
 import type { IAuthClient } from '../../../src/code/backend/auth/types.js';
 import type { CrosslyDataModel } from '../../../src/code/data-model/types.js';
 import type { IPatternsClient } from '../../../src/code/backend/patterns/types.js';
+import type { PatternSummary } from '@textyly/crossly-private-persistence-contracts';
 
 export type Request = { kind: 'create' | 'replace'; id?: string; model: CrosslyDataModel };
 
@@ -33,6 +34,10 @@ export class FakeAuth implements IAuthClient {
 export class FakePatterns implements IPatternsClient {
     public readonly requests: Request[] = [];
 
+    public readonly fetched: string[] = [];
+
+    public saved: PatternSummary[] = [];
+    public model?: CrosslyDataModel;
     public failure?: Error;
     public hold?: Promise<void>;
 
@@ -46,11 +51,12 @@ export class FakePatterns implements IPatternsClient {
     }
 
     public async list() {
-        return [];
+        return this.saved;
     }
 
-    public async get(): Promise<never> {
-        throw new Error('not used');
+    public async get(id: string): Promise<CrosslyDataModel> {
+        this.fetched.push(id);
+        return { ...structuredClone(this.model as CrosslyDataModel), name: id };
     }
 
     public async rename(): Promise<void> {}

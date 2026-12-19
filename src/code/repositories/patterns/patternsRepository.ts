@@ -1,0 +1,63 @@
+import type { Pattern } from '../../pattern/types.js';
+import type { IPatternsClient } from '../../backend/patterns/types.js';
+import type { IPatternsRepository, PersistedPattern } from './types.js';
+import type { IConverter, CrosslyDataModel } from '../../data-model/types.js';
+import type { IDataModelValidator, PatternSummary } from '@textyly/crossly-private-persistence-contracts';
+
+export class PatternsRepository implements IPatternsRepository {
+    public constructor(
+        private readonly client: IPatternsClient,
+        private readonly converter: IConverter,
+        private readonly validator: IDataModelValidator,
+    ) {}
+
+    public list(): Promise<PatternSummary[]> {
+        return this.client.list();
+    }
+
+    public async get(id: string): Promise<PersistedPattern> {
+        const model = await this.client.get(id);
+        this.ensureValid(model);
+        const drawing = this.converter.convertToCrosslyPattern(model);
+
+        return { id, name: model.name, drawing };
+    }
+
+    public async getMany(ids: string[]): Promise<PersistedPattern[]> {
+        const patterns = new Array<PersistedPattern>();
+
+        for (const id of ids) {
+            const pattern = await this.get(id);
+            patterns.push(pattern);
+        }
+
+        return patterns;
+    }
+
+    public async create(pattern: Pattern): Promise<PersistedPattern> {
+        const model = this.toDataModel(pattern);
+        const id = await this.client.create(model);
+
+        return { ...pattern, id };
+    }
+
+    public async replace(id: string, pattern: Pattern): Promise<void> {
+        const model = this.toDataModel(pattern);
+        await this.client.replace(id, model);
+    }
+
+    private toDataModel({ name, drawing }: Pattern): CrosslyDataModel {
+        const model = this.converter.convertToDataModel(name, drawing);
+        this.ensureValid(model);
+
+        return model;
+    }
+
+    private ensureValid(model: CrosslyDataModel): void {
+        const problem = this.validator.validate(model);
+
+        if (problem) {
+            throw new Error(`${problem.path} ${problem.reason}`);
+        }
+    }
+}

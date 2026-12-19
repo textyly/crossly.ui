@@ -206,4 +206,14 @@ describe('stitch canvas', () => {
             expect(last(loaded.segments).color).to.equal(red.color);
         });
     });
+
+    it('raises one change when a pattern is loaded, however many paths it has', () => {
+        const { canvas } = createStitch();
+        let changes = 0;
+        canvas.onChange(() => changes++);
+
+        canvas.load(1100, 1100, [createPath(blue, [[1, 1], [2, 2]]), createPath(red, [[3, 3], [4, 4]])]);
+
+        expect(changes).to.equal(1);
+    });
 });
