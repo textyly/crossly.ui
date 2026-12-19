@@ -98,6 +98,37 @@ export abstract class VirtualCanvasDimensions extends CanvasBase {
         this.recalculateBounds(diffX, diffY);
     }
 
+    protected showsDot(dot: DotIndex, marginPx: number): boolean {
+        const position = this.calculateDotPosition(dot);
+        const visible = this.visibleBounds;
+
+        const showsX = position.x >= marginPx && position.x <= visible.width - marginPx;
+        const showsY = position.y >= marginPx && position.y <= visible.height - marginPx;
+
+        return showsX && showsY;
+    }
+
+    protected centerCanvas(dot: DotIndex): boolean {
+        this.recalculateBounds();
+
+        const position = this.calculateDotPosition(dot);
+        const visible = this.visibleBounds;
+        const virtual = this.virtualBounds;
+
+        const wantedLeft = virtual.left + (visible.width / 2) - position.x;
+        const wantedTop = virtual.top + (visible.height / 2) - position.y;
+
+        const diffX = this.keepInsideFabric(wantedLeft, visible.width - virtual.width) - virtual.left;
+        const diffY = this.keepInsideFabric(wantedTop, visible.height - virtual.height) - virtual.top;
+
+        const moves = diffX !== 0 || diffY !== 0;
+        if (moves) {
+            this.recalculateBounds(diffX, diffY);
+        }
+
+        return moves;
+    }
+
     protected startMove(currentPosition: Position, previousPosition: Position): void {
         const diffX = (currentPosition.x - previousPosition.x);
         const diffY = (currentPosition.y - previousPosition.y);
@@ -203,6 +234,10 @@ export abstract class VirtualCanvasDimensions extends CanvasBase {
         };
 
         return bounds;
+    }
+
+    private keepInsideFabric(offset: number, lowestOffset: number): number {
+        return Math.min(0, Math.max(offset, lowestOffset));
     }
 
     private calculateVirtualBounds(diffX: number, diffY: number): Bounds {

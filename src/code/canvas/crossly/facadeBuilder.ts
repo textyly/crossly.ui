@@ -5,22 +5,20 @@ import { CrosslyCanvasBuilder } from "./canvasBuilder.js";
 import { CrosslyCanvasConfig } from "../../config/types.js";
 
 export class CrosslyCanvasFacadeBuilder {
-    private readonly document: Document;
+    private readonly container: Element;
     private readonly crosslyCanvasBuilder: CrosslyCanvasBuilder;
 
-    private readonly frontInputId = "front-input";
-    private readonly frontFabricId = "front-fabric";
-    private readonly frontStitchId = "front-stitch";
-    private readonly frontCueId = "front-cue";
-    private readonly backSideId = "back-side-container";
-    private readonly backFabricId = "back-fabric";
-    private readonly backStitchId = "back-stitch";
-    private readonly backCueId = "back-cue";
+    private readonly frontSideClassName = "side-container.front";
+    private readonly backSideClassName = "side-container.back";
+    private readonly inputClassName = "canvas-input";
+    private readonly fabricClassName = "canvas-fabric";
+    private readonly stitchClassName = "canvas-stitch";
+    private readonly cueClassName = "canvas-cue";
 
     private config!: CrosslyCanvasConfig;
 
-    constructor(document: Document) {
-        this.document = document;
+    constructor(container: Element) {
+        this.container = container;
         this.crosslyCanvasBuilder = new CrosslyCanvasBuilder();
     }
 
@@ -34,32 +32,39 @@ export class CrosslyCanvasFacadeBuilder {
         return this;
     }
 
+    public withViewOnlyInput(): CrosslyCanvasFacadeBuilder {
+        this.crosslyCanvasBuilder.withViewOnlyInput();
+        return this;
+    }
+
     private buildCore(config: CrosslyCanvasConfig): ICrosslyCanvasFacade {
         this.crosslyCanvasBuilder.withConfig(config);
 
-        const frontInputHtmlElement = html.getById<HTMLElement>(this.document, this.frontInputId);
+        const frontSide = html.getByClass<HTMLElement>(this.container, this.frontSideClassName);
+        const backSide = html.getByClass<HTMLElement>(this.container, this.backSideClassName);
+
+        const frontInputHtmlElement = html.getByClass<HTMLElement>(frontSide, this.inputClassName);
         this.crosslyCanvasBuilder.withFrontInputCanvas(frontInputHtmlElement);
 
-        const frontFabricHtmlElement = html.getById<HTMLCanvasElement>(this.document, this.frontFabricId);
+        const frontFabricHtmlElement = html.getByClass<HTMLCanvasElement>(frontSide, this.fabricClassName);
         this.crosslyCanvasBuilder.withFrontFabricCanvas(frontFabricHtmlElement);
 
-        const frontStitchHtmlElement = html.getById<HTMLCanvasElement>(this.document, this.frontStitchId);
+        const frontStitchHtmlElement = html.getByClass<HTMLCanvasElement>(frontSide, this.stitchClassName);
         this.crosslyCanvasBuilder.withFrontStitchCanvas(frontStitchHtmlElement);
 
-        const frontCueHtmlElement = html.getById<HTMLElement>(this.document, this.frontCueId);
+        const frontCueHtmlElement = html.getByClass<HTMLElement>(frontSide, this.cueClassName);
         this.crosslyCanvasBuilder.withFrontCueCanvas(frontCueHtmlElement);
 
-        const backFabricHtmlElement = html.getById<HTMLCanvasElement>(this.document, this.backFabricId);
+        const backFabricHtmlElement = html.getByClass<HTMLCanvasElement>(backSide, this.fabricClassName);
         this.crosslyCanvasBuilder.withBackFabricCanvas(backFabricHtmlElement);
 
-        const backStitchHtmlElement = html.getById<HTMLCanvasElement>(this.document, this.backStitchId);
+        const backStitchHtmlElement = html.getByClass<HTMLCanvasElement>(backSide, this.stitchClassName);
         this.crosslyCanvasBuilder.withBackStitchCanvas(backStitchHtmlElement);
 
-        const backCueHtmlElement = html.getById<HTMLElement>(this.document, this.backCueId);
+        const backCueHtmlElement = html.getByClass<HTMLElement>(backSide, this.cueClassName);
         this.crosslyCanvasBuilder.withBackCueCanvas(backCueHtmlElement);
 
-        const backSideViewHtmlElement = html.getById<HTMLElement>(this.document, this.backSideId);
-        this.crosslyCanvasBuilder.withBackSideView(backSideViewHtmlElement);
+        this.crosslyCanvasBuilder.withBackSideView(backSide);
 
         const crosslyCanvasFacade = this.crosslyCanvasBuilder.build();
         return crosslyCanvasFacade;

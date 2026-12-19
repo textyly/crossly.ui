@@ -8,7 +8,7 @@ It runs in the browser, in plain TypeScript with no framework. The browser downl
 
 ## What works today
 
-The grid: drawing with the needle, thread colours, zoom, moving the fabric, undo and redo, and the front and back views side by side. A drawing is saved to the Patterns service while you work. Opening a saved pattern and signing in are not connected yet, so a reload shows a blank grid: [`PLAN.md`](PLAN.md) lists the steps.
+The grid: drawing with the needle, thread colours, zoom, moving the fabric, undo and redo, and the front and back views side by side. Watch plays the drawing being stitched from a blank fabric and follows the needle, with pause, single steps, a choice of speed and both sides. A drawing is saved to the Patterns service while you work. Opening a saved pattern and signing in are not connected yet, so a reload shows a blank grid: [`PLAN.md`](PLAN.md) lists the steps.
 
 ## Build it first
 
@@ -32,7 +32,7 @@ It builds the editor, starts the whole stack with Docker Compose, and then watch
 
 Open `http://localhost:5000`. To debug, keep `npm start` running, choose **debug** in the **Run and Debug** panel and press **F5**. Breakpoints work in the `.ts` files.
 
-To stop the watcher, press Ctrl+C. To stop the stack, run `docker compose stop`. To delete it with its data, run `docker compose down -v`. To start only the stack, run `npm run services`.
+To stop everything that `npm start` started, run `npm stop`: it ends the watcher and stops the stack, and your data stays. To delete the stack with its data, run `docker compose down -v`. To start only the stack, run `npm run services`.
 
 ## Test it
 

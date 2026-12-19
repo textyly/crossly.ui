@@ -8,7 +8,7 @@ import { FabricCanvasFacade } from "../virtual/fabric/facade.js";
 import { StitchCanvasFacade } from "../virtual/stitch/facade.js";
 import { FabricDrawingCanvas } from "../drawing/fabric/fabric.js";
 import { StitchDrawingCanvas } from "../drawing/stitch/stitch.js";
-import { DrawingMode, IBackSideView, ICrosslyCanvas, Visibility } from "../types.js";
+import { BoundsChangeEvent, DrawingMode, IBackSideView, ICrosslyCanvas, Visibility } from "../types.js";
 import { ICueCanvasFacade, ChangeFabricEvent, IFabricCanvasFacade, IStitchCanvasFacade, ChangeStitchPatternEvent } from "../virtual/types.js";
 import {
     ICueDrawingCanvas,
@@ -153,7 +153,16 @@ export abstract class CrosslyCanvas extends CrosslyCanvasBase implements ICrossl
         super.invokeZoomOut();
     }
 
+    private handleResize(event: BoundsChangeEvent): void {
+        this.ensureAlive();
+
+        super.bounds = event.bounds;
+    }
+
     private subscribe() {
+        const unResize = this.inputCanvas.onBoundsChange(this.handleResize.bind(this));
+        super.registerUn(unResize);
+
         const unChangeFabric = this.fabricCanvasFacade.onChange(this.handleChangeFabric.bind(this));
         super.registerUn(unChangeFabric);
 

@@ -29,4 +29,19 @@ describe('config factory', () => {
 
         expect(config.pattern.saveIntervalMs).to.equal(30000);
     });
+
+    it('plays a drawing in thirty seconds, with no step longer than 300 ms', () => {
+        const configFactory = new ConfigFactory();
+        const config = configFactory.create();
+
+        expect(config.player.durationMs).to.equal(30000);
+        expect(config.player.maxStepMs).to.equal(300);
+    });
+
+    it('keeps the needle 60 px from the edge of the player', () => {
+        const configFactory = new ConfigFactory();
+        const config = configFactory.create();
+
+        expect(config.player.revealMarginPx).to.equal(60);
+    });
 });

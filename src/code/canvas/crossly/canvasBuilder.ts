@@ -1,6 +1,7 @@
 import { BackSideView } from "./back.js";
 import assert from "../../asserts/assert.js";
 import { InputCanvas } from "../input/input.js";
+import { ViewInputCanvas } from "../input/view.js";
 import { CrosslyCanvasFacade } from "./facade.js";
 import { CrosslyCanvasConfig } from "../../config/types.js";
 import { CanvasSide, ICrosslyCanvasFacade } from "../types.js";
@@ -22,6 +23,8 @@ export class CrosslyCanvasBuilder {
 
     private backSideViewHtmlElement!: HTMLElement;
 
+    private viewOnly = false;
+
     public build(): ICrosslyCanvasFacade {
         assert.defined(this.config, "CrosslyCanvasConfig");
 
@@ -40,6 +43,11 @@ export class CrosslyCanvasBuilder {
 
     public withConfig(config: CrosslyCanvasConfig): CrosslyCanvasBuilder {
         this.config = config;
+        return this;
+    }
+
+    public withViewOnlyInput(): CrosslyCanvasBuilder {
+        this.viewOnly = true;
         return this;
     }
 
@@ -86,7 +94,9 @@ export class CrosslyCanvasBuilder {
 
     private buildCore(): ICrosslyCanvasFacade {
 
-        const inputCanvas = new InputCanvas(this.config.input, this.frontInputHtmlElement);
+        const inputCanvas = this.viewOnly
+            ? new ViewInputCanvas(this.config.input, this.frontInputHtmlElement)
+            : new InputCanvas(this.config.input, this.frontInputHtmlElement);
 
         const frontFabricRasterDrawing = new FabricRasterDrawingCanvas(this.frontFabricHtmlElement);
         const backFabricRasterDrawing = new FabricRasterDrawingCanvas(this.backFabricHtmlElement);

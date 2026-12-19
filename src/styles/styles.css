@@ -38,8 +38,7 @@ body {
 }
 
 /* === Canvas Stack Layers === */
-#front-input,
-#back-input {
+.canvas-input {
   position: relative;
   background-color: #f2f2f2;
   flex: 1;
@@ -49,22 +48,33 @@ body {
   z-index: 4;
 }
 
-#front-fabric,
-#back-fabric {
+.canvas-fabric {
   position: absolute;
   z-index: 1;
 }
 
-#front-stitch,
-#back-stitch {
+.canvas-stitch {
   position: absolute;
   z-index: 2;
 }
 
-#front-cue,
-#back-cue {
+.canvas-cue {
   position: absolute;
   z-index: 3;
+}
+
+/* The player layer lies over the editor */
+#player {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  background-color: #5f5f5f;
+}
+
+/* Kept at its size while closed, so its canvas is never redrawn at zero size */
+#player[hidden] {
+  visibility: hidden;
 }
 
 /* Common floating menu styles */
@@ -151,6 +161,36 @@ body {
   right: 0.5rem;
   bottom: 0.5rem;
   flex-direction: row;
+}
+
+.bottom-floating-menu.left {
+  left: 0.5rem;
+  right: auto;
+}
+
+.bottom-floating-menu.center {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  align-items: center;
+}
+
+#player-progress {
+  width: 10rem;
+  accent-color: #5f5f5f;
+}
+
+#player-speed {
+  border: none;
+  background-color: white;
+  color: #5f5f5f;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#player-speed option {
+  font-weight: 600;
 }
 
 #grid-size {

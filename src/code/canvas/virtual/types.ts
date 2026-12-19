@@ -18,6 +18,9 @@ export interface IVirtualCanvas extends ICanvas {
     onMoveStop(listener: VoidListener): VoidUnsubscribe;
     onZoomIn(listener: VoidListener): VoidUnsubscribe;
     onZoomOut(listener: VoidListener): VoidUnsubscribe;
+
+    shows(dot: DotIndex, marginPx: number): boolean;
+    centerOn(dot: DotIndex): boolean;
 }
 
 export interface IFabricCanvas extends IVirtualCanvas {

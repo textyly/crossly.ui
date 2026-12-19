@@ -4,7 +4,7 @@ import { CanvasConfig } from "../../config/types.js";
 import { Messaging4 } from "../../messaging/impl.js";
 import { IMessaging4 } from "../../messaging/types.js";
 import { VirtualCanvasDimensions } from "./dimensions.js";
-import { BoundsChangeEvent, CanvasSide } from "../types.js";
+import { BoundsChangeEvent, CanvasSide, DotIndex } from "../types.js";
 import { VoidEvent, VoidListener, VoidUnsubscribe } from "../../types.js";
 import { IInputCanvas, MoveEvent, MoveStartEvent, MoveStopEvent, ZoomInEvent, ZoomOutEvent } from "../input/types.js";
 
@@ -48,6 +48,18 @@ export abstract class VirtualCanvasBase extends VirtualCanvasDimensions implemen
         this.invokeRedraw();
         this.recalculateBounds();
         this.redraw();
+    }
+
+    public shows(dot: DotIndex, marginPx: number): boolean {
+        super.ensureAlive();
+
+        return this.showsDot(dot, marginPx);
+    }
+
+    public centerOn(dot: DotIndex): boolean {
+        super.ensureAlive();
+
+        return this.centerCanvas(dot);
     }
 
     public zoomIn(): void {

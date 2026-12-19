@@ -12,6 +12,10 @@ export interface IMenus extends IDisposable {
     get splitView(): ISplitViewMenu;
     get close(): ICloseMenu;
     get feedback(): IFeedbackMenu;
+    get watch(): IWatchMenu;
+    get closePlayer(): IClosePlayerMenu;
+    get playback(): IPlaybackMenu;
+    get playerSplit(): IPlayerSplitMenu;
 }
 
 export interface IHomeMenu extends IDisposable {
@@ -55,6 +59,31 @@ export interface ICloseMenu extends IDisposable {
 export interface IFeedbackMenu extends IDisposable {
     onFeedback(listener: VoidListener): VoidUnsubscribe;
 }
+
+export interface IWatchMenu extends IDisposable {
+    onWatch(listener: VoidListener): VoidUnsubscribe;
+}
+
+export interface IClosePlayerMenu extends IDisposable {
+    onClosePlayer(listener: VoidListener): VoidUnsubscribe;
+}
+
+export interface IPlaybackMenu extends IDisposable {
+    onRestart(listener: VoidListener): VoidUnsubscribe;
+    onPrevious(listener: VoidListener): VoidUnsubscribe;
+    onToggle(listener: VoidListener): VoidUnsubscribe;
+    onNext(listener: VoidListener): VoidUnsubscribe;
+    onChangeSpeed(listener: ChangeSpeedListener): VoidUnsubscribe;
+
+    show(progress: number, isPlaying: boolean): void;
+}
+
+export interface IPlayerSplitMenu extends IDisposable {
+    onToggleSplitView(listener: VoidListener): VoidUnsubscribe;
+}
+
+export type ChangeSpeedEvent = { speed: number };
+export type ChangeSpeedListener = Listener<ChangeSpeedEvent>;
 
 export type Thread = { name: string, color: string, width: number };
 export type ChangeThreadEvent = { thread: Thread };

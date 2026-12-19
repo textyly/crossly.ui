@@ -1,4 +1,7 @@
-import { IAnimation } from "./types.js";
+import { AnimationChangeEvent, AnimationChangeListener, IAnimation } from "./types.js";
+import { VoidUnsubscribe } from "../types.js";
+import { Messaging1 } from "../messaging/impl.js";
+import { IMessaging1 } from "../messaging/types.js";
 import assert from "../asserts/assert.js";
 import { IStitchThreadPath } from "../canvas/utilities/arrays/types.js";
 import { StitchThreadPath } from "../canvas/utilities/arrays/thread/stitch.js";
@@ -7,15 +10,47 @@ import { CrosslyCanvasPattern, ICrosslyCanvasFacade, StitchPattern } from "../ca
 export class CrosslyCanvasAnimation implements IAnimation {
     private readonly crosslyCanvas: ICrosslyCanvasFacade;
     private readonly pattern: CrosslyCanvasPattern;
+    private readonly revealMarginPx: number;
+    private readonly messaging: IMessaging1<AnimationChangeEvent>;
 
     private threadPathIdx!: number;
     private dotIdx!: number;
-    private timerId?: number;
+    private timerId?: ReturnType<typeof setInterval>;
 
-    constructor(crosslyCanvas: ICrosslyCanvasFacade, pattern: CrosslyCanvasPattern) {
+    constructor(crosslyCanvas: ICrosslyCanvasFacade, pattern: CrosslyCanvasPattern, revealMarginPx: number) {
         this.pattern = pattern;
         this.crosslyCanvas = crosslyCanvas;
+        this.revealMarginPx = revealMarginPx;
+        this.messaging = new Messaging1();
         this.addFirstThread(this.pattern.stitch);
+    }
+
+    public get progress(): number {
+        const paths = this.pattern.stitch;
+        const total = this.calculatePatternLength(paths) - 1;
+        const done = this.calculatePatternLength(paths.slice(0, this.threadPathIdx)) + this.dotIdx;
+
+        return total > 0 ? done / total : 1;
+    }
+
+    public get isPlaying(): boolean {
+        return this.timerId !== undefined;
+    }
+
+    public onChange(listener: AnimationChangeListener): VoidUnsubscribe {
+        return this.messaging.listenOnChannel1(listener);
+    }
+
+    public revealCurrent(): void {
+        this.assertValidState();
+
+        if (this.dotIdx > 0) {
+            const threadPath = this.pattern.stitch[this.threadPathIdx];
+            const dot = this.dotIdx - 1;
+            const dotIdx = { dotX: threadPath.indexesX[dot], dotY: threadPath.indexesY[dot] };
+
+            this.crosslyCanvas.reveal(dotIdx, this.revealMarginPx);
+        }
     }
 
     public jumpTo(percent: number): void {
@@ -32,6 +67,7 @@ export class CrosslyCanvasAnimation implements IAnimation {
 
         this.stopAnimating();
         this.manualNextCore();
+        this.invokeChange();
     }
 
     public manualPrev(): void {
@@ -39,6 +75,8 @@ export class CrosslyCanvasAnimation implements IAnimation {
 
         this.stopAnimating();
         this.manualPrevCore();
+        this.revealCurrent();
+        this.invokeChange();
     }
 
     public startAnimatingForward(speed: number): void {
@@ -47,6 +85,7 @@ export class CrosslyCanvasAnimation implements IAnimation {
 
         this.stopAnimating();
         this.startAnimatingForwardCore(speed);
+        this.invokeChange();
     }
 
     public startAnimatingBackward(speed: number): void {
@@ -63,6 +102,7 @@ export class CrosslyCanvasAnimation implements IAnimation {
         if (this.timerId) {
             this.stopAnimateCore(this.timerId);
             this.timerId = undefined;
+            this.invokeChange();
         }
     }
 
@@ -167,9 +207,10 @@ export class CrosslyCanvasAnimation implements IAnimation {
         this.timerId = setInterval(() => {
 
             const hasNext = this.manualNextCore();
-            if (!hasNext) {
+            if (hasNext) {
+                this.invokeChange();
+            } else {
                 this.stopAnimating();
-
             }
 
         }, speed);
@@ -186,7 +227,7 @@ export class CrosslyCanvasAnimation implements IAnimation {
         }, speed);
     }
 
-    private stopAnimateCore(timerId: number): void {
+    private stopAnimateCore(timerId: ReturnType<typeof setInterval>): void {
         clearInterval(timerId);
     }
 
@@ -206,6 +247,7 @@ export class CrosslyCanvasAnimation implements IAnimation {
             dotY: threadPath.indexesY[dot]
         };
 
+        this.crosslyCanvas.reveal(dotIdx, this.revealMarginPx);
         this.crosslyCanvas.clickDot(dotIdx);
     }
 
@@ -238,6 +280,11 @@ export class CrosslyCanvasAnimation implements IAnimation {
     private calculatePercentage(percent: number, total: number): number {
         const percentage = (percent / 100) * total;
         return Math.floor(percentage);
+    }
+
+    private invokeChange(): void {
+        const event = { progress: this.progress, isPlaying: this.isPlaying };
+        this.messaging.sendToChannel1(event);
     }
 
     private assertValidState(): void {

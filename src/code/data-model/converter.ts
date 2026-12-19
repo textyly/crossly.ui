@@ -27,7 +27,7 @@ export class Converter implements IConverter {
         return { version: this.version, name, fabric, threads, pattern: patternDataModel };
     }
 
-    public convertToCrosslyPattern(dataModel: CrosslyDataModel): CrosslyCanvasPattern {
+    public convertToCanvasPattern(dataModel: CrosslyDataModel): CrosslyCanvasPattern {
         if (this.version !== dataModel.version) {
             const message = `the converter version is ${this.version} but the data model version is ${dataModel.version}`;
             throw new Error(message);
@@ -51,7 +51,7 @@ export class Converter implements IConverter {
         const threads = new Array<ThreadDataModel>();
 
         paths.forEach((path) => {
-            if (!threads.some((thread) => isSameThread(thread, path))) {
+            if (!threads.some((thread) => this.isSameThread(thread, path))) {
                 const { name, color, width } = path;
                 threads.push({ name, color, width });
             }
@@ -62,7 +62,7 @@ export class Converter implements IConverter {
 
     private toPatternDataModel(paths: StitchPattern, threads: ThreadsDataModel): PatternDataModel {
         return paths.map((path) => {
-            const threadIndex = threads.findIndex((thread) => isSameThread(thread, path));
+            const threadIndex = threads.findIndex((thread) => this.isSameThread(thread, path));
 
             const indexesX = Array.from(path.indexesX);
             const indexesY = Array.from(path.indexesY);
@@ -93,8 +93,8 @@ export class Converter implements IConverter {
             return stitchPath;
         });
     }
-}
 
-function isSameThread(thread: ThreadDataModel, path: IStitchThreadPath): boolean {
-    return thread.name === path.name && thread.color === path.color && thread.width === path.width;
+    private isSameThread(thread: ThreadDataModel, path: IStitchThreadPath): boolean {
+        return thread.name === path.name && thread.color === path.color && thread.width === path.width;
+    }
 }

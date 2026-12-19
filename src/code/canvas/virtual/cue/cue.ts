@@ -214,11 +214,7 @@ export abstract class CueCanvas extends CueCanvasBase {
         if (hoveredDotIdx) {
             const dotPos = this.calculateDotPosition(hoveredDotIdx);
 
-            const inBounds = super.inBounds(dotPos);
-            if (inBounds) {
-                const event = { position: dotPos };
-                this.handlePointerMove(event);
-            }
+            this.moveCue(dotPos);
         }
     }
 
@@ -229,6 +225,10 @@ export abstract class CueCanvas extends CueCanvasBase {
         assert.positive(position.x, "position.x");
         assert.positive(position.y, "position.y");
 
+        this.moveCue(position);
+    }
+
+    private moveCue(position: Position): void {
         const inBounds = this.inBounds(position);
         if (inBounds) {
             this.moveDot(position);
@@ -283,8 +283,7 @@ export abstract class CueCanvas extends CueCanvasBase {
 
                 if (this.hoveredDotIdx) {
                     const dotPos = this.calculateDotPosition(this.clickedDotIdx);
-                    const event = { position: dotPos };
-                    this.handlePointerMove(event);
+                    this.moveCue(dotPos);
                 }
             }
         } else {
@@ -301,8 +300,7 @@ export abstract class CueCanvas extends CueCanvasBase {
 
                     if (this.hoveredDotIdx) {
                         const dotPos = this.calculateDotPosition(this.clickedDotIdx);
-                        const event = { position: dotPos };
-                        this.handlePointerMove(event);
+                        this.moveCue(dotPos);
                     }
                 }
             }
@@ -334,8 +332,7 @@ export abstract class CueCanvas extends CueCanvasBase {
 
         if (this.hoveredDotIdx && this.clickedDotIdx) {
             const dotPos = this.calculateDotPosition(this.clickedDotIdx);
-            const event = { position: dotPos };
-            this.handlePointerMove(event);
+            this.moveCue(dotPos);
         }
     }
 

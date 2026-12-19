@@ -12,6 +12,7 @@
     "build": "npm i && npm run compile && npm run copy",
     "services": "docker compose up -d --wait",
     "start": "npm run build && npm run services && npm run watch:copy",
+    "stop": "node ./scripts/stop-watch.js && docker compose stop",
     "compile:tests": "tsc --version && tsc -p tsconfig.test.json",
     "build:tests": "npm run build && npm run compile:tests",
     "test": "npm run build:tests && mocha \"dist-tests/tests/**/*.test.js\"",

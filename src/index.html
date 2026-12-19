@@ -47,6 +47,12 @@
                     </div>
                 </div>
 
+                <div class="bottom-floating-menu left">
+                    <button id="open-player" class="action-button">
+                        <img src="./icons/play.svg" />
+                    </button>
+                </div>
+
                 <div class="bottom-floating-menu right">
                     <label id="grid-size"></label>
                     <button id="zoom-in" class="action-button">
@@ -60,14 +66,14 @@
                     </button>
                 </div>
 
-                <div id="front-input" tabindex="0">
-                    <canvas id="front-fabric"></canvas>
-                    <canvas id="front-stitch"></canvas>
-                    <svg id="front-cue" xmlns="http://www.w3.org/2000/svg"></svg>
+                <div class="canvas-input" tabindex="0">
+                    <canvas class="canvas-fabric"></canvas>
+                    <canvas class="canvas-stitch"></canvas>
+                    <svg class="canvas-cue" xmlns="http://www.w3.org/2000/svg"></svg>
                 </div>
             </div>
 
-            <div id="back-side-container" class="side-container back">
+            <div class="side-container back">
 
                 <div class="top-floating-menu right">
                     <button id="close-back" class="action-button">
@@ -75,10 +81,57 @@
                     </button>
                 </div>
 
-                <div id="back-input">
-                    <canvas id="back-fabric"></canvas>
-                    <canvas id="back-stitch"></canvas>
-                    <svg id="back-cue" xmlns="http://www.w3.org/2000/svg"></svg>
+                <div class="canvas-input">
+                    <canvas class="canvas-fabric"></canvas>
+                    <canvas class="canvas-stitch"></canvas>
+                    <svg class="canvas-cue" xmlns="http://www.w3.org/2000/svg"></svg>
+                </div>
+            </div>
+        </div>
+        <div id="player" hidden>
+            <div class="top-floating-menu right">
+                <button id="player-split" class="action-button">
+                    <img src="./icons/split.svg" />
+                </button>
+                <button id="close-player" class="action-button">
+                    <img src="./icons/close.svg" />
+                </button>
+            </div>
+            <div class="bottom-floating-menu center">
+                <button id="player-restart" class="action-button">
+                    <img src="./icons/restart.svg" />
+                </button>
+                <button id="player-previous" class="action-button">
+                    <img src="./icons/previous.svg" />
+                </button>
+                <button id="player-toggle" class="action-button">
+                    <img class="toggle-icon" src="./icons/pause.svg" />
+                </button>
+                <button id="player-next" class="action-button">
+                    <img src="./icons/next.svg" />
+                </button>
+                <progress id="player-progress" max="1" value="0"></progress>
+                <select id="player-speed">
+                    <option value="0.25">0.25×</option>
+                    <option value="0.5">0.5×</option>
+                    <option value="0.75">0.75×</option>
+                    <option value="1" selected>1×</option>
+                    <option value="2">2×</option>
+                    <option value="4">4×</option>
+                </select>
+            </div>
+            <div class="side-container front">
+                <div class="canvas-input">
+                    <canvas class="canvas-fabric"></canvas>
+                    <canvas class="canvas-stitch"></canvas>
+                    <svg class="canvas-cue" xmlns="http://www.w3.org/2000/svg"></svg>
+                </div>
+            </div>
+            <div class="side-container back">
+                <div class="canvas-input">
+                    <canvas class="canvas-fabric"></canvas>
+                    <canvas class="canvas-stitch"></canvas>
+                    <svg class="canvas-cue" xmlns="http://www.w3.org/2000/svg"></svg>
                 </div>
             </div>
         </div>

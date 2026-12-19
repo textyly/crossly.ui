@@ -72,13 +72,13 @@ export class InputCanvas extends InputCanvasBase {
     private handleZoomIn(event: ZoomInEvent): void {
         super.ensureAlive();
 
-        super.invokeZoomIn(event);
+        this.invokeZoomIn(event);
     }
 
     private handleZoomOut(event: ZoomOutEvent): void {
         super.ensureAlive();
 
-        super.invokeZoomOut(event);
+        this.invokeZoomOut(event);
     }
 
     private handleMoveStart(event: MoveStartEvent): void {
@@ -153,9 +153,9 @@ export class InputCanvas extends InputCanvasBase {
             const keyY = "KeyY";
 
             if (event.code == keyZ) {
-                super.invokeUndo();
+                this.invokeUndo();
             } else if (event.code == keyY) {
-                super.invokeRedo();
+                this.invokeRedo();
             }
         }
     }
@@ -186,7 +186,7 @@ export class InputCanvas extends InputCanvasBase {
             const leftButton = 0;
             if (event.button === leftButton) {
                 const e = { position };
-                super.invokePointerUp(e);
+                this.invokePointerUp(e);
             }
         }
     }
@@ -197,7 +197,7 @@ export class InputCanvas extends InputCanvasBase {
 
         if (isVisible) {
             const e = { position };
-            super.invokePointerMove(e);
+            this.invokePointerMove(e);
         }
     }
 

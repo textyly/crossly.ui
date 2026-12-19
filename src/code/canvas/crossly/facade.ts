@@ -1,8 +1,9 @@
 import { CrosslyCanvas } from "./crossly.js";
 import { IInputCanvas } from "../input/types.js";
 import { CrosslyCanvasConfig } from "../../config/types.js";
-import { CrosslyCanvasPattern, DotIndex, IBackSideView, ICrosslyCanvasFacade, Visibility } from "../types.js";
-import { generateFullCrossStitch } from "../utilities/patternGenerator.js";
+import { DrawingBox } from "../utilities/drawingBox.js";
+import { CrosslyCanvasPattern, DotIndex, IBackSideView, ICrosslyCanvasFacade, StitchPattern, Visibility } from "../types.js";
+import { PatternGenerator } from "../utilities/patternGenerator.js";
 import { IFabricRasterDrawingCanvas, IStitchRasterDrawingCanvas, IVectorDrawingCanvas } from "../drawing/types.js";
 
 export class CrosslyCanvasFacade extends CrosslyCanvas implements ICrosslyCanvasFacade {
@@ -80,7 +81,8 @@ export class CrosslyCanvasFacade extends CrosslyCanvas implements ICrosslyCanvas
         // Keep the current fabric; regenerate the stitch pattern to cover every
         // square, then apply it the same way load() does (one redraw, one change).
         const fabric = this.fabricCanvasFacade.pattern;
-        const pattern = generateFullCrossStitch(fabric.columns, fabric.rows, name, color, width);
+        const generator = new PatternGenerator();
+        const pattern = generator.generateFullCrossStitch(fabric.columns, fabric.rows, name, color, width);
 
         this.stitchCanvasFacade.load(fabric.columns, fabric.rows, pattern);
         //this.cueCanvasFacade.load(fabric.columns, fabric.rows, pattern);
@@ -98,6 +100,39 @@ export class CrosslyCanvasFacade extends CrosslyCanvas implements ICrosslyCanvas
         this.ensureAlive();
         this.stitchCanvasFacade.redo();
         this.cueCanvasFacade.redo();
+    }
+
+    public center(stitch: StitchPattern, marginPx: number): void {
+        this.ensureAlive();
+
+        const box = new DrawingBox(stitch);
+        if (box.isEmpty) {
+            return;
+        }
+
+        const showsLeftTop = this.stitchCanvasFacade.shows(box.leftTop, marginPx);
+        const showsRightBottom = this.stitchCanvasFacade.shows(box.rightBottom, marginPx);
+        const isShown = showsLeftTop && showsRightBottom;
+        if (!isShown) {
+            this.centerOn(box.middle);
+        }
+    }
+
+    public centerDrawing(stitch: StitchPattern): void {
+        this.ensureAlive();
+
+        const box = new DrawingBox(stitch);
+        if (!box.isEmpty) {
+            this.centerOn(box.middle);
+        }
+    }
+
+    public reveal(dotIdx: DotIndex, marginPx: number): void {
+        this.ensureAlive();
+
+        if (!this.stitchCanvasFacade.shows(dotIdx, marginPx) && this.centerOn(dotIdx)) {
+            this.draw();
+        }
     }
 
     public zoomIn(): void {
@@ -126,5 +161,11 @@ export class CrosslyCanvasFacade extends CrosslyCanvas implements ICrosslyCanvas
         this.backSideViewVisibility === Visibility.Visible
             ? this.hideBackSideView()
             : this.showBackSideView();
+    }
+
+    private centerOn(dotIdx: DotIndex): boolean {
+        this.fabricCanvasFacade.centerOn(dotIdx);
+        this.cueCanvasFacade.centerOn(dotIdx);
+        return this.stitchCanvasFacade.centerOn(dotIdx);
     }
 }
