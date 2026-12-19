@@ -1,4 +1,4 @@
-import { AnimationChangeEvent, AnimationChangeListener, IAnimation } from "../animation/types.js";
+import { Base } from "../general/base.js";
 import { VoidUnsubscribe } from "../types.js";
 import { Messaging1 } from "../messaging/impl.js";
 import { IPlayer, IPlayerLayer } from "./types.js";
@@ -6,8 +6,9 @@ import { PlayerConfig, CrosslyCanvasConfig } from "../config/types.js";
 import { CrosslyCanvasAnimationFactory } from "../animation/factory.js";
 import { ICrosslyCanvasFacade, StitchPattern } from "../canvas/types.js";
 import { CrosslyCanvasFacadeFactory } from "../canvas/crossly/factory.js";
+import { AnimationChangeEvent, AnimationChangeListener, IAnimation } from "../animation/types.js";
 
-export class Player implements IPlayer {
+export class Player extends Base implements IPlayer {
     private canvas?: ICrosslyCanvasFacade;
     private animation?: IAnimation;
     private speed = 1;
@@ -21,14 +22,26 @@ export class Player implements IPlayer {
         private readonly animationFactory: CrosslyCanvasAnimationFactory,
         private readonly canvasConfig: CrosslyCanvasConfig,
         private readonly config: PlayerConfig,
-    ) { }
+    ) {
+        super(Player.name);
+    }
+
+    public override dispose(): void {
+        super.ensureAlive();
+
+        this.close();
+        super.dispose();
+        this.canvas?.dispose();
+        this.messaging.dispose();
+    }
 
     public open(): void {
         this.layer.open();
 
         if (!this.canvas) {
             this.canvas = this.canvasFactory.createViewOnly(this.element, this.canvasConfig);
-            this.canvas.onBoundsChange(this.handleResize.bind(this));
+            const resizeUn = this.canvas.onBoundsChange(this.handleResize.bind(this));
+            super.registerUn(resizeUn);
         }
 
         this.restart();

@@ -18,7 +18,7 @@ describe('auto save handler', () => {
             },
         };
         const handler = new AutoSaveHandler(store as unknown as IPatternStore, often);
-        handler.listen();
+        handler.startListening();
         handlers.push(handler);
 
         return { handler, saves: () => saves };

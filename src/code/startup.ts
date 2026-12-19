@@ -1,7 +1,12 @@
 import { Menus } from "./menu/menus.js";
+import { Base } from "./general/base.js";
 import html from "./utilities.ts/html.js";
+import { IPlayer } from "./player/types.js";
 import { Player } from "./player/player.js";
+import { IDialogs } from "./dialog/types.js";
 import { Dialogs } from "./dialog/dialog.js";
+import { IMenus } from "./menu/menus/types.js";
+import { IHandler } from "./handlers/types.js";
 import { PlayerLayer } from "./player/layer.js";
 import { CrosslyConfig } from "./config/types.js";
 import { ConfigFactory } from "./config/factory.js";
@@ -10,6 +15,7 @@ import { LoadingOverlay } from "./loading/overlay.js";
 import { BackendFactory } from "./backend/factory.js";
 import { AutoSaveHandler } from "./handlers/autoSave.js";
 import { ICrosslyCanvasFacade } from "./canvas/types.js";
+import { IPatternStore } from "./stores/pattern/types.js";
 import { ISessionStore } from "./stores/session/types.js";
 import { MenuCanvasHandler } from "./handlers/menuCanvas.js";
 import { MenuDialogHandler } from "./handlers/menuDialog.js";
@@ -17,21 +23,29 @@ import { MenuPlayerHandler } from "./handlers/menuPlayer.js";
 import { CrosslyCanvasAnimationFactory } from "./animation/factory.js";
 import { CrosslyCanvasFacadeFactory } from "./canvas/crossly/factory.js";
 import { CanvasPatternStoreHandler } from "./handlers/canvasPatternStore.js";
-import { IHandler, IMenuCanvasHandler, ICanvasPatternStoreHandler } from "./handlers/types.js";
 import { IPatternsRepository, OpenedPattern, PersistedPattern } from "./repositories/patterns/types.js";
 
-export class Startup {
+export class Startup extends Base {
     private readonly config: CrosslyConfig;
     private readonly storesFactory: StoresFactory;
     private readonly canvasFactory: CrosslyCanvasFacadeFactory;
     private readonly editorElement: HTMLElement;
-    private menuCanvasHandler?: IMenuCanvasHandler;
+    private canvas?: ICrosslyCanvasFacade;
+    private menus?: IMenus;
+    private dialogs?: IDialogs;
+    private player?: IPlayer;
+    private session?: ISessionStore;
+    private store?: IPatternStore;
+
+    private menuCanvasHandler?: IHandler;
     private menuDialogHandler?: IHandler;
     private menuPlayerHandler?: IHandler;
-    private canvasPatternStoreHandler?: ICanvasPatternStoreHandler;
+    private canvasPatternStoreHandler?: IHandler;
     private autoSaveHandler?: IHandler;
 
     constructor() {
+        super(Startup.name);
+
         const configFactory = new ConfigFactory();
 
         this.config = configFactory.create();
@@ -51,6 +65,7 @@ export class Startup {
             const backendFactory = new BackendFactory();
             const backend = backendFactory.create(window, this.config.http);
             const session = this.storesFactory.createSession(backend);
+            this.session = session;
             const patterns = this.storesFactory.createPatternsRepository(backend);
 
             const empty = this.createEmptyPattern(canvas);
@@ -63,27 +78,50 @@ export class Startup {
         }
     }
 
+    public override dispose(): void {
+        super.ensureAlive();
+
+        this.autoSaveHandler?.dispose();
+        this.canvasPatternStoreHandler?.dispose();
+        this.menuPlayerHandler?.dispose();
+        this.menuDialogHandler?.dispose();
+        this.menuCanvasHandler?.dispose();
+
+        this.store?.dispose();
+        this.session?.dispose();
+        this.player?.dispose();
+        this.dialogs?.dispose();
+        this.menus?.dispose();
+        this.canvas?.dispose();
+
+        super.dispose();
+    }
+
     private createCanvas(): ICrosslyCanvasFacade {
         const canvas = this.canvasFactory.create(this.editorElement, this.config.canvas);
         canvas.draw();
+        this.canvas = canvas;
 
         return canvas;
     }
 
     private createUserInterface(canvas: ICrosslyCanvasFacade): void {
         const menus = new Menus(document);
-        this.menuCanvasHandler = new MenuCanvasHandler(menus);
-        this.menuCanvasHandler.listen(canvas);
+        this.menus = menus;
+        this.menuCanvasHandler = new MenuCanvasHandler(menus, canvas);
+        this.menuCanvasHandler.startListening();
 
         const dialogs = new Dialogs(document);
+        this.dialogs = dialogs;
         this.menuDialogHandler = new MenuDialogHandler(menus, dialogs);
-        this.menuDialogHandler.listen();
+        this.menuDialogHandler.startListening();
 
         const animationFactory = new CrosslyCanvasAnimationFactory();
         const playerLayer = new PlayerLayer(this.editorElement, document);
         const player = new Player(playerLayer, playerLayer.element, canvas, this.canvasFactory, animationFactory, this.config.canvas, this.config.player);
+        this.player = player;
         this.menuPlayerHandler = new MenuPlayerHandler(menus, player);
-        this.menuPlayerHandler.listen();
+        this.menuPlayerHandler.startListening();
     }
 
     private createEmptyPattern(canvas: ICrosslyCanvasFacade): OpenedPattern {
@@ -136,10 +174,11 @@ export class Startup {
         opened: OpenedPattern): void {
 
         const store = this.storesFactory.createPattern(patterns, session, opened);
-        this.canvasPatternStoreHandler = new CanvasPatternStoreHandler(store);
-        this.canvasPatternStoreHandler.listen(canvas);
+        this.store = store;
+        this.canvasPatternStoreHandler = new CanvasPatternStoreHandler(canvas, store);
+        this.canvasPatternStoreHandler.startListening();
         this.autoSaveHandler = new AutoSaveHandler(store, this.config.pattern);
-        this.autoSaveHandler.listen();
+        this.autoSaveHandler.startListening();
     }
 
     private async giveUpAfter<TResult>(timeoutMs: number, task: Promise<TResult>): Promise<TResult> {

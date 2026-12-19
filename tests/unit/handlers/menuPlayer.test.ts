@@ -38,7 +38,7 @@ describe('menu and player handler', () => {
         };
 
         const handler = new MenuPlayerHandler(menus as unknown as IMenus, player as unknown as IPlayer);
-        handler.listen();
+        handler.startListening();
 
         return { calls, press, report: (progress: number, isPlaying: boolean) => report({ progress, isPlaying }) };
     }

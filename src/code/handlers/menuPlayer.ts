@@ -15,7 +15,7 @@ export class MenuPlayerHandler extends Base implements IMenuPlayerHandler {
         this.player = player;
     }
 
-    public listen(): void {
+    public startListening(): void {
         super.ensureAlive();
         this.subscribe();
     }

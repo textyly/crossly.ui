@@ -21,7 +21,7 @@ backend/                the clients of the services: requests and nothing more
 
 A part of the page never calls a service. A handler passes its event to a store, and the store uses a client. For saved patterns the store goes through the repository, which uses the client.
 
-A handler does nothing until `listen()` is called, and stops when it is disposed.
+A handler does nothing until `startListening()` is called, and stops when it is disposed.
 
 At the start the editor is blocked while the latest saved pattern is looked for, so that nothing is drawn which the pattern would then replace. It does not wait for ever: after the time set in `config/`, or after an error, it opens an empty pattern. Nothing is saved for an empty pattern until a stitch is drawn.
 

@@ -1,7 +1,7 @@
 import { Thread } from "../menu/menus/types.js";
 import { IDisposable, Listener, VoidListener, VoidUnsubscribe } from "../types.js";
 
-export interface IDialogs {
+export interface IDialogs extends IDisposable {
     home: IHomeContent;
     user: IUserContent;
     threadPicker: IThreadPickerContent;

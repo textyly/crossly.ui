@@ -14,7 +14,7 @@ export class MenuDialogHandler extends Base implements IMenuDialogHandler {
         this.dialogs = dialogs;
     }
 
-    public listen(): void {
+    public startListening(): void {
         super.ensureAlive();
         this.subscribe();
     }

@@ -189,7 +189,7 @@ export abstract class CrosslyCanvas extends CrosslyCanvasBase implements ICrossl
         this.backStitchDrawingCanvas.dispose();
         this.frontStitchRasterDrawing.dispose();
         this.backStitchRasterDrawing.dispose();
-        this.stitchCanvasFacade.dispose
+        this.stitchCanvasFacade.dispose();
     }
 
     private disposeFabricCanvas(): void {

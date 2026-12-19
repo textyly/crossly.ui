@@ -14,8 +14,8 @@ describe('canvas and pattern store handler', () => {
         const changes: unknown[] = [];
         const store = { change: (drawing: unknown) => changes.push(drawing) };
 
-        const handler = new CanvasPatternStoreHandler(store as unknown as IPatternStore);
-        handler.listen(canvas as unknown as ICrosslyCanvasFacade);
+        const handler = new CanvasPatternStoreHandler(canvas as unknown as ICrosslyCanvasFacade, store as unknown as IPatternStore);
+        handler.startListening();
 
         return { canvas, listeners, changes };
     }

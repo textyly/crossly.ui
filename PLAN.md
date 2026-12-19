@@ -35,7 +35,7 @@ The editor connects to the services first, so that a person can come back to wha
 
 - [x] The bugs that would corrupt what gets saved are fixed, each with a test: thread width 10 was read as 12, drawing on a loaded pattern added a stitch nobody drew, and changing the colour without drawing left empty paths.
 - [x] A patterns repository converts the grid's drawing to the data model and validates it. A pattern store sends one request at a time and keeps a failed save for the next round. Right before its first save it asks the session store for a session, which is what the first stitch segment triggers.
-- [x] Saving automatically: every 30 seconds, when something changed. The interval is in `ConfigFactory`.
+- [x] Saving automatically: every 10 seconds, when something changed. The interval is in `ConfigFactory`.
 - [x] A returning visitor's most recent pattern opens by itself. A loading layer blocks the editor meanwhile, for a limited time.
 - [ ] Showing whether the drawing is saving, saved or not saved.
 - [ ] What happens when the session is lost while drawing.

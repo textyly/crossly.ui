@@ -1,4 +1,4 @@
-import { VoidUnsubscribe } from "../types.js";
+import { IDisposable, VoidUnsubscribe } from "../types.js";
 import { AnimationChangeListener } from "../animation/types.js";
 
 export interface IPlayerLayer {
@@ -6,7 +6,7 @@ export interface IPlayerLayer {
     close(): void;
 }
 
-export interface IPlayer {
+export interface IPlayer extends IDisposable {
     open(): void;
     close(): void;
 

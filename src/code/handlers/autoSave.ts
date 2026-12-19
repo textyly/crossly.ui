@@ -15,7 +15,7 @@ export class AutoSaveHandler extends Base implements IAutoSaveHandler {
         this.config = config;
     }
 
-    public listen(): void {
+    public startListening(): void {
         super.ensureAlive();
         this.timer = setInterval(this.handleInterval.bind(this), this.config.saveIntervalMs);
     }
