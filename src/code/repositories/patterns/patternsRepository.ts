@@ -9,7 +9,7 @@ export class PatternsRepository implements IPatternsRepository {
         private readonly client: IPatternsClient,
         private readonly converter: IConverter,
         private readonly validator: IDataModelValidator,
-    ) {}
+    ) { }
 
     public list(): Promise<PatternSummary[]> {
         return this.client.list();
@@ -18,7 +18,7 @@ export class PatternsRepository implements IPatternsRepository {
     public async get(id: string): Promise<PersistedPattern> {
         const model = await this.client.get(id);
         this.ensureValid(model);
-        const drawing = this.converter.convertToCrosslyPattern(model);
+        const drawing = this.converter.convertToCanvasPattern(model);
 
         return { id, name: model.name, drawing };
     }

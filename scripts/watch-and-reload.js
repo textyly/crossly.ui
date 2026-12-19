@@ -14,7 +14,16 @@ console.log("Watching for HTML, CSS, and TypeScript changes...");
 const wss = new WebSocketServer({ port: 35729 });
 const clients = new Set();
 
-wss.on("connection", (ws) => {
+wss.on("connection", (ws, request) => {
+    const fromBrowser = request.headers.origin !== undefined;
+
+    ws.on("message", (message) => {
+        if (!fromBrowser && message.toString() === "stop") {
+            console.log("Stopping the watcher");
+            process.exit(0);
+        }
+    });
+
     clients.add(ws);
     console.log("Browser connected for live reload");
     

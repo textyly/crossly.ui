@@ -58,6 +58,10 @@ Done when a person signs in and keeps their patterns.
 - [ ] The thread list does not depend on hovering.
 - [ ] Real default threads instead of the test ones.
 - [ ] The Home, User and Feedback windows have content, or are removed.
+- [x] Watch: the drawing is stitched from a blank fabric on a screen over the editor, and the view follows the needle.
+- [x] Watch can be paused, restarted, stepped and sped up or slowed down, and shows its progress and both sides.
+- [ ] Dragging the progress bar in Watch.
+- [ ] Zooming in Watch, if people ask for it.
 
 Done when a pattern can be drawn and saved on a phone.
 
@@ -66,6 +70,8 @@ Done when a pattern can be drawn and saved on a phone.
 - [x] The first tests of how stitching behaves: drawing and the side of each segment, undo and redo, changing the thread, and loading a pattern and drawing on.
 - [ ] More tests, written before the model changes: moving, zooming and the preview under the cursor.
 - [ ] One pattern model that the stitches and the preview under the cursor both draw from. Today the logic is written twice.
+- [x] Undo failed after the grid was moved, when the previous point was off the screen. It happened in the editor and in Watch.
+- [ ] A stitch longer than the screen disappears when both of its ends are off screen, although its middle crosses the view. A segment is drawn only if one of its ends is visible (`src/code/canvas/drawing/raster/stitch.ts`). To see it, stitch from one side of the grid to far beyond the other, then move the grid until neither end shows.
 - [x] Threads with the same colour and width are saved as one, so a name is lost. A thread is now told apart by name, colour and width.
 - [x] The validator never checks the Y coordinates. It now checks both, quickly, and names the first bad one. A drawing with no paths is valid, so undoing everything can still be saved.
 

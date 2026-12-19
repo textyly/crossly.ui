@@ -44,4 +44,12 @@ describe('cue canvas', () => {
 
         expect(redraws).to.equal(1);
     });
+
+    it('can undo when the previous point is off the screen', () => {
+        const canvas = createCue();
+        click(canvas, [[4, 20], [200, 20], [210, 20]]);
+        canvas.centerOn({ dotX: 210, dotY: 20 });
+
+        expect(() => { canvas.undo(); canvas.undo(); }).not.to.throw();
+    });
 });

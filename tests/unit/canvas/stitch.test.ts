@@ -197,7 +197,7 @@ describe('stitch canvas', () => {
 
             const model = converter.convertToDataModel('a', { fabric: structuredClone(fabric), stitch: drawn.canvas.pattern });
             const loaded = createStitch();
-            loaded.canvas.load(20, 20, converter.convertToCrosslyPattern(model).stitch);
+            loaded.canvas.load(20, 20, converter.convertToCanvasPattern(model).stitch);
             click(loaded.canvas, [[4, 6]]);
             click(drawn.canvas, [[4, 6]]);
 

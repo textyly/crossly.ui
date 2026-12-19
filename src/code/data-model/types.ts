@@ -22,5 +22,5 @@ export interface IConverter {
     get version(): string;
 
     convertToDataModel(name: string, pattern: CrosslyCanvasPattern): CrosslyDataModel;
-    convertToCrosslyPattern(dataModel: CrosslyDataModel): CrosslyCanvasPattern;
+    convertToCanvasPattern(dataModel: CrosslyDataModel): CrosslyCanvasPattern;
 }

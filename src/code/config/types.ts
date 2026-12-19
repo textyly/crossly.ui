@@ -64,7 +64,14 @@ export type HttpConfig = {
     timeoutMs: number;
 };
 
+export type PlayerConfig = {
+    durationMs: number;
+    maxStepMs: number;
+    revealMarginPx: number;
+};
+
 export type CrosslyConfig = {
+    player: PlayerConfig;
     http: HttpConfig;
     canvas: CrosslyCanvasConfig;
     pattern: PatternConfig;

@@ -35,6 +35,10 @@ export abstract class OneActionMenu extends Base implements IDisposable {
         super.dispose();
     }
 
+    protected invokeAction(): void {
+        this.messaging.sendToChannel0();
+    }
+
     private subscribe(): void {
         this.buttonListener = this.handleButtonClick.bind(this);
         this.button.addEventListener("click", this.buttonListener);
@@ -46,9 +50,5 @@ export abstract class OneActionMenu extends Base implements IDisposable {
 
     private handleButtonClick(): void {
         this.invokeAction();
-    }
-
-    private invokeAction(): void {
-        this.messaging.sendToChannel0();
     }
 }

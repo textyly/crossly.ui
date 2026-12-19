@@ -117,7 +117,7 @@ describe('converter', () => {
         const pattern = createPattern(createPath(blue, square), createPath(red, [[4, 4], [6, 6], [6, 4]]));
 
         const model = converter.convertToDataModel('a', pattern);
-        const back = converter.convertToCrosslyPattern(model);
+        const back = converter.convertToCanvasPattern(model);
 
         expect(back.fabric).to.deep.equal(pattern.fabric);
         expect(back.stitch).to.have.length(2);
@@ -132,7 +132,7 @@ describe('converter', () => {
     it('refuses a data model of another version', () => {
         const model = converter.convertToDataModel('a', createPattern(createPath(blue, square)));
 
-        expect(() => converter.convertToCrosslyPattern({ ...model, version: '0.0.0.2' })).to.throw(/version/);
+        expect(() => converter.convertToCanvasPattern({ ...model, version: '0.0.0.2' })).to.throw(/version/);
     });
 
     describe('makes data models that the shared rules accept', () => {
@@ -160,7 +160,7 @@ describe('converter', () => {
         const pattern = createPattern(createZigZag(blue, 300000));
 
         const model = converter.convertToDataModel('a', pattern);
-        const back = converter.convertToCrosslyPattern(model);
+        const back = converter.convertToCanvasPattern(model);
 
         expect(model.pattern[0].needlePath.indexesX).to.have.length(300000);
         expect(back.stitch[0].length).to.equal(300000);
