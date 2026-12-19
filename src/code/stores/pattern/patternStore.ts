@@ -1,102 +1,102 @@
-import { untitledName } from './consts.js';
+import assert from '../../asserts/assert.js';
 import { Base } from '../../general/base.js';
 import type { IPatternStore } from './types.js';
 import type { ISessionStore } from '../session/types.js';
-import type { PatternConfig } from '../../config/types.js';
+import { minPathPoints } from '../../data-model/consts.js';
 import type { CrosslyCanvasPattern } from '../../canvas/types.js';
-import type { IPatternsClient } from '../../backend/patterns/types.js';
-import type { IConverter, CrosslyDataModel } from '../../data-model/types.js';
-import type { IDataModelValidator } from '@textyly/crossly-private-persistence-contracts';
+import type { IPatternsRepository } from '../../repositories/patterns/types.js';
 
 export class PatternStore extends Base implements IPatternStore {
-    private readonly timer: ReturnType<typeof setInterval>;
-
+    private patternId?: string;
+    private patternName: string;
     private pattern?: CrosslyCanvasPattern;
-    private changed: boolean;
-    private id?: string;
-    private saving?: Promise<void>;
+
+    private patternChanged: boolean;
+    private savingInProgress: boolean;
 
     public constructor(
-        private readonly client: IPatternsClient,
+        private readonly repository: IPatternsRepository,
         private readonly session: ISessionStore,
-        private readonly converter: IConverter,
-        private readonly validator: IDataModelValidator,
-        config: PatternConfig,
+        defaultPatternName: string,
     ) {
         super(PatternStore.name);
+        this.assertName(defaultPatternName);
 
-        this.changed = false;
-        this.timer = setInterval(this.saveOnSchedule.bind(this), config.saveIntervalMs);
+        this.patternName = defaultPatternName;
+        this.patternChanged = false;
+        this.savingInProgress = false;
+    }
+
+    public rename(name: string): void {
+        super.ensureAlive();
+        this.assertName(name);
+
+        this.patternName = name;
+        this.patternChanged = true;
     }
 
     public change(pattern: CrosslyCanvasPattern): void {
         super.ensureAlive();
 
         this.pattern = pattern;
-        this.changed = true;
+        this.patternChanged = true;
     }
 
-    public save(): Promise<void> {
+    public async save(): Promise<void> {
         super.ensureAlive();
 
-        if (!this.saving) {
-            this.saving = this.saveCore().finally(() => (this.saving = undefined));
+        if (this.savingInProgress) {
+            return;
         }
 
-        return this.saving;
-    }
+        this.savingInProgress = true;
 
-    public override dispose(): void {
-        super.ensureAlive();
-        clearInterval(this.timer);
-        super.dispose();
+        try {
+            await this.saveCore();
+        } finally {
+            this.savingInProgress = false;
+        }
     }
 
     private async saveCore(): Promise<void> {
-        if (!this.pattern || !this.changed) {
+        if (!this.pattern || !this.patternChanged || !this.isWorthSaving(this.pattern)) {
             return;
         }
 
-        const model = this.converter.convertToDataModel(untitledName, this.pattern);
-        this.changed = false;
-
-        const nothingToKeep = !this.id && model.pattern.length === 0;
-        if (nothingToKeep) {
-            return;
-        }
+        this.patternChanged = false;
 
         try {
-            await this.send(model);
+            await this.persist(this.pattern);
         } catch (error) {
-            this.changed = true;
+            this.patternChanged = true;
             throw error;
         }
     }
 
-    private async send(model: CrosslyDataModel): Promise<void> {
-        this.ensureValid(model);
+    private async persist(drawing: CrosslyCanvasPattern): Promise<void> {
         await this.session.ensure();
 
-        if (this.id) {
-            await this.client.replace(this.id, model);
+        const pattern = { name: this.patternName, drawing };
+
+        if (this.patternId) {
+            await this.repository.replace(this.patternId, pattern);
         } else {
-            this.id = await this.client.create(model);
+            const created = await this.repository.create(pattern);
+            this.patternId = created.id;
         }
     }
 
-    private ensureValid(model: CrosslyDataModel): void {
-        const problem = this.validator.validate(model);
-
-        if (problem) {
-            throw new Error(`${problem.path} ${problem.reason}`);
-        }
+    private assertName(name: string): void {
+        assert.defined(name, "name");
+        assert.greaterThanZero(name.trim().length, "name.length");
     }
 
-    private async saveOnSchedule(): Promise<void> {
-        try {
-            await this.save();
-        } catch (error) {
-            console.error("crossly: the pattern could not be saved", error);
-        }
+    private isWorthSaving(drawing: CrosslyCanvasPattern): boolean {
+        const isPersisted = this.patternId !== undefined;
+        return isPersisted || this.hasSegment(drawing);
+    }
+
+    private hasSegment(drawing: CrosslyCanvasPattern): boolean {
+        return drawing.stitch.some((path) => path.length >= minPathPoints);
     }
 }

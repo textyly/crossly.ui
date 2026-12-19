@@ -44,7 +44,7 @@ It builds everything first and needs nothing running. See [`tests/`](tests/READM
 
 ## Settings
 
-The editor has no settings to supply. It calls the services at relative addresses (`/api/v1/auth`, `/api/v1/preferences`, `/api/v1/patterns`), so the same image works on a laptop and in a cluster. How wide a dot is, how much a zoom step changes, how often a drawing is saved and the like are values in [`src/code/config/`](src/code/config/factory.ts).
+The editor has no settings to supply. It calls the services at relative addresses (`/api/v1/auth`, `/api/v1/preferences`, `/api/v1/patterns`), so the same image works on a laptop and in a cluster. How wide a dot is, how much a zoom step changes, how often a drawing is saved, what a new pattern is called and the like are values in [`src/code/config/`](src/code/config/factory.ts).
 
 ## Where to look
 

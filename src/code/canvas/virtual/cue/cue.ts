@@ -114,7 +114,6 @@ export abstract class CueCanvas extends CueCanvasBase {
 
         this.dropEmptyThread();
         this.createThread(color, width);
-        this.draw();
     }
 
     protected getCurrentThread(): CueThreadPath {

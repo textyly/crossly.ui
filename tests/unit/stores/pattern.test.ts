@@ -1,23 +1,24 @@
 import { expect } from 'chai';
-import { never, often, thread } from './consts.js';
+import { thread, defaultName } from './consts.js';
 import { FakeAuth, FakePatterns } from './mocks.js';
 import { createPath, createPattern } from '../data-model/mocks.js';
 import { Converter } from '../../../src/code/data-model/converter.js';
-import type { PatternConfig } from '../../../src/code/config/types.js';
+import type { ISessionStore } from '../../../src/code/stores/session/types.js';
 import { SessionStore } from '../../../src/code/stores/session/sessionStore.js';
 import { PatternStore } from '../../../src/code/stores/pattern/patternStore.js';
-import { DataModelValidator, type IDataModelValidator } from '@textyly/crossly-private-persistence-contracts';
+import { DataModelValidator } from '@textyly/crossly-private-persistence-contracts';
+import type { IPatternsRepository } from '../../../src/code/repositories/patterns/types.js';
+import { PatternsRepository } from '../../../src/code/repositories/patterns/patternsRepository.js';
 
 describe('pattern store', () => {
-    const stores: PatternStore[] = [];
-
-    function createStore(config: PatternConfig = never, validator: IDataModelValidator = new DataModelValidator()) {
+    function createStore() {
         const auth = new FakeAuth();
         const client = new FakePatterns();
         const session = new SessionStore(auth);
         const converter = new Converter();
-        const store = new PatternStore(client, session, converter, validator, config);
-        stores.push(store);
+        const validator = new DataModelValidator();
+        const repository = new PatternsRepository(client, converter, validator);
+        const store = new PatternStore(repository, session, defaultName);
 
         return { auth, client, store };
     }
@@ -26,10 +27,6 @@ describe('pattern store', () => {
     const oneSegment = () => createPattern(createPath(thread, [[1, 1], [2, 2]]));
     const twoSegments = () => createPattern(createPath(thread, [[1, 1], [2, 2], [3, 1]]));
     const empty = () => createPattern(createPath(thread, []));
-
-    afterEach(() => {
-        stores.splice(0).forEach((store) => store.dispose());
-    });
 
     it('writes nothing when nothing changed', async () => {
         const { auth, client, store } = createStore();
@@ -50,7 +47,7 @@ describe('pattern store', () => {
         expect(auth.started).to.equal(0);
     });
 
-    it('creates a guest and an untitled pattern for the first segment', async () => {
+    it('creates a guest and a pattern with the default name for the first segment', async () => {
         const { auth, client, store } = createStore();
 
         store.change(oneSegment());
@@ -59,7 +56,7 @@ describe('pattern store', () => {
         expect(auth.started).to.equal(1);
         expect(client.requests).to.have.length(1);
         expect(client.requests[0].kind).to.equal('create');
-        expect(client.requests[0].model.name).to.equal('Untitled');
+        expect(client.requests[0].model.name).to.equal(defaultName);
         expect(client.requests[0].model.pattern[0].needlePath.indexesX).to.deep.equal([1, 2]);
     });
 
@@ -75,6 +72,58 @@ describe('pattern store', () => {
         expect(client.requests.map((request) => request.kind)).to.deep.equal(['create', 'replace']);
         expect(client.requests[1].id).to.equal('pattern-1');
         expect(client.requests[1].model.pattern[0].needlePath.indexesX).to.deep.equal([1, 2, 3]);
+    });
+
+    it('creates the pattern with the name it was given before the first save', async () => {
+        const { client, store } = createStore();
+
+        store.rename('Rose');
+        store.change(oneSegment());
+        await store.save();
+
+        expect(client.requests[0].model.name).to.equal('Rose');
+    });
+
+    it('sends a new name of a saved pattern, without a change of the drawing', async () => {
+        const { client, store } = createStore();
+
+        store.change(oneSegment());
+        await store.save();
+        store.rename('Rose');
+        await store.save();
+
+        expect(client.requests.map((request) => request.kind)).to.deep.equal(['create', 'replace']);
+        expect(client.requests[1].model.name).to.equal('Rose');
+    });
+
+    const noNames = [undefined, null, '', '   '] as unknown as string[];
+
+    it('cannot be made without a default name', () => {
+        const repository = {} as IPatternsRepository;
+        const session = {} as ISessionStore;
+
+        noNames.forEach((name) => expect(() => new PatternStore(repository, session, name)).to.throw(/name/));
+    });
+
+    it('refuses a missing or blank name and keeps the one it has', async () => {
+        const { client, store } = createStore();
+
+        store.rename('Rose');
+        noNames.forEach((name) => expect(() => store.rename(name)).to.throw(/name/));
+        store.change(oneSegment());
+        await store.save();
+
+        expect(client.requests[0].model.name).to.equal('Rose');
+    });
+
+    it('writes nothing and creates no guest for a name alone', async () => {
+        const { auth, client, store } = createStore();
+
+        store.rename('Rose');
+        await store.save();
+
+        expect(client.requests).to.have.length(0);
+        expect(auth.started).to.equal(0);
     });
 
     it('sends nothing again until there is a new change', async () => {
@@ -134,26 +183,5 @@ describe('pattern store', () => {
 
         expect(failed).to.equal(true);
         expect(client.requests.map((request) => request.kind)).to.deep.equal(['create', 'create']);
-    });
-
-    it('sends nothing that the rules refuse', async () => {
-        const refusing: IDataModelValidator = { validate: () => ({ path: 'some.path', reason: 'is not right' }) };
-        const { auth, client, store } = createStore(never, refusing);
-
-        store.change(oneSegment());
-        const message = await store.save().then(() => '', (error: Error) => error.message);
-
-        expect(message).to.equal('some.path is not right');
-        expect(client.requests).to.have.length(0);
-        expect(auth.started).to.equal(0);
-    });
-
-    it('saves by itself on the interval of the config', async () => {
-        const { client, store } = createStore(often);
-
-        store.change(oneSegment());
-        await new Promise((resolve) => setTimeout(resolve, 40));
-
-        expect(client.requests).to.have.length(1);
     });
 });

@@ -3,12 +3,12 @@ import { Dialogs } from "./dialog/dialog.js";
 import { ConfigFactory } from "./config/factory.js";
 import { StoresFactory } from "./stores/factory.js";
 import { BackendFactory } from "./backend/factory.js";
+import { AutoSaveHandler } from "./handlers/autoSave.js";
 import { MenuCanvasHandler } from "./handlers/menuCanvas.js";
 import { MenuDialogHandler } from "./handlers/menuDialog.js";
-import { CanvasPatternHandler } from "./handlers/canvasPattern.js";
-import { CrosslyCanvasObserver } from "./canvas/crossly/observer.js";
 import { CrosslyCanvasAnimationFactory } from "./animation/factory.js";
 import { CrosslyCanvasFacadeFactory } from "./canvas/crossly/factory.js";
+import { CanvasPatternStoreHandler } from "./handlers/canvasPatternStore.js";
 
 const w = window as any;
 
@@ -39,7 +39,10 @@ const backend = backendFactory.create(window, config.http);
 const storesFactory = new StoresFactory();
 const stores = storesFactory.create(backend, config.pattern);
 
-const canvasObserver = new CrosslyCanvasObserver(canvas);
-new CanvasPatternHandler(canvasObserver, stores.pattern);
+const canvasPatternStoreHandler = new CanvasPatternStoreHandler(canvas, stores.pattern);
+w.canvasPatternStoreHandler = canvasPatternStoreHandler;
+
+const autoSaveHandler = new AutoSaveHandler(stores.pattern, config.pattern);
+w.autoSaveHandler = autoSaveHandler;
 
 stores.session.restore().catch((error) => console.error("crossly: the session could not be restored", error));

@@ -7,8 +7,10 @@ One question decides where a test goes: does it need something running? No: it i
 | Kind | Folder | What it covers | Needs | Command |
 |---|---|---|---|---|
 | Unit | `unit/backend/` | the clients of the services, with a fake `fetch`: addresses, bodies, errors, the timeout, and the gzip of a pattern | nothing | `npm test` |
-| Unit | `unit/stores/` | the session store: what it asks, when it creates a guest, and how it reacts to a lost session. The pattern store: when it saves, what it sends, and what it does after a failure | nothing | `npm test` |
-| Unit | `unit/canvas/` | how stitching behaves, with a fake input | nothing | `npm test` |
+| Unit | `unit/stores/` | the session store: what it asks, when it creates a guest, and how it reacts to a lost session. The pattern store: when it saves, what it sends, the name it sends it under, and what it does after a failure | nothing | `npm test` |
+| Unit | `unit/repositories/` | the patterns repository: what it lists, sends and gives back, and that it passes on nothing the rules refuse | nothing | `npm test` |
+| Unit | `unit/handlers/` | that a change of the canvas reaches the store, and when the drawing is saved | nothing | `npm test` |
+| Unit | `unit/canvas/` | how stitching and loading behave, with a fake input | nothing | `npm test` |
 | Unit | `unit/dialog/` | reading the thread width of the colour window | nothing | `npm test` |
 | Unit | `unit/data-model/` | the converter between the canvas pattern and the data model, including that everything it makes passes the shared rules | nothing | `npm test` |
 | Unit | `unit/config/` | the configuration of the editor | nothing | `npm test` |

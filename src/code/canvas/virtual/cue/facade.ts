@@ -34,6 +34,7 @@ export class CueCanvasFacade extends CueCanvas implements ICueCanvasFacade {
         assert.greaterThanZero(width, "width");
 
         super.useNewThread(name, color, width);
+        super.draw();
     }
 
     public undo(): void {

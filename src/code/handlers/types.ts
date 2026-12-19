@@ -6,5 +6,8 @@ export interface IMenuCanvasHandler extends IDisposable {
 export interface IMenuDialogHandler extends IDisposable {
 }
 
-export interface ICanvasPatternHandler extends IDisposable {
+export interface IAutoSaveHandler extends IDisposable {
+}
+
+export interface ICanvasPatternStoreHandler extends IDisposable {
 }

@@ -56,5 +56,6 @@ export class FabricCanvasFacade extends FabricCanvas implements IFabricCanvasFac
     public load(pattern: FabricPattern): void {
         super.ensureAlive();
         super.loadPattern(pattern);
+        super.invokeChange(this.pattern);
     }
 }

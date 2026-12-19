@@ -92,7 +92,7 @@ The code that redraws the grid runs for every visible dot. Do not create an obje
 
 These touch several folders.
 
-**Call a service.** Add the method to its client in `src/code/backend/`, with a unit test that uses a fake `fetch`. Let a store call it and decide what a failure means, and let a handler connect the store to the page. See [`src/`](src/README.md).
+**Call a service.** Add the method to its client in `src/code/backend/`, with a unit test that uses a fake `fetch`. Let a store call it and decide what a failure means, and let a handler connect the store to the page. A call about saved patterns goes through the repository in `src/code/repositories/`. See [`src/`](src/README.md).
 
 **Add a button or a dialog.** Add it to `src/index.html`, give it a class in `menu/` or `dialog/` that raises an event, and connect it in a handler in `handlers/`.
 

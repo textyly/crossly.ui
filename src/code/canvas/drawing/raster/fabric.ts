@@ -1,7 +1,6 @@
 import { RasterDrawingCanvas } from "./raster.js";
 import { IFabricRasterDrawingCanvas } from "../types.js";
-import { IFabricDotArray } from "../../utilities/arrays/types.js";
-import { FabricThreadArray } from "../../utilities/arrays/thread/fabric.js";
+import { IFabricDotArray, IFabricThreadArray } from "../../utilities/arrays/types.js";
 
 export class FabricRasterDrawingCanvas extends RasterDrawingCanvas implements IFabricRasterDrawingCanvas {
     private readonly endAngle: number;
@@ -18,7 +17,7 @@ export class FabricRasterDrawingCanvas extends RasterDrawingCanvas implements IF
         this.drawDotsCore(dots);
     }
 
-    public drawLines(threads: FabricThreadArray): void {
+    public drawLines(threads: IFabricThreadArray): void {
         super.ensureAlive();
 
         this.drawLinesCore(threads);
@@ -47,7 +46,7 @@ export class FabricRasterDrawingCanvas extends RasterDrawingCanvas implements IF
         this.rasterCanvasContext.closePath();
     }
 
-    private drawLinesCore(threads: FabricThreadArray): void {
+    private drawLinesCore(threads: IFabricThreadArray): void {
         // CPU, GPU, memory and GC intensive code, do not extract logic in multiple methods!!!
         const positionsX1 = threads.positionsX1;
         const positionsY1 = threads.positionsY1;

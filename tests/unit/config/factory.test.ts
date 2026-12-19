@@ -16,6 +16,13 @@ describe('config factory', () => {
         expect(config.http.timeoutMs).to.equal(60000);
     });
 
+    it('names a new pattern Untitled', () => {
+        const configFactory = new ConfigFactory();
+        const config = configFactory.create();
+
+        expect(config.pattern.defaultName).to.equal('Untitled');
+    });
+
     it('saves every 30 seconds', () => {
         const configFactory = new ConfigFactory();
         const config = configFactory.create();

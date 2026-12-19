@@ -2,6 +2,7 @@ import { ConfigFactory } from '../../../src/code/config/factory.js';
 import { InputCanvasBase } from '../../../src/code/canvas/input/base.js';
 import type { StitchSegment, Dot } from '../../../src/code/canvas/types.js';
 import { CueCanvasFacade } from '../../../src/code/canvas/virtual/cue/facade.js';
+import { FabricCanvasFacade } from '../../../src/code/canvas/virtual/fabric/facade.js';
 import { StitchCanvasFacade } from '../../../src/code/canvas/virtual/stitch/facade.js';
 import type { IStitchThreadPath } from '../../../src/code/canvas/utilities/arrays/types.js';
 import { StitchThreadPath } from '../../../src/code/canvas/utilities/arrays/thread/stitch.js';
@@ -57,4 +58,9 @@ export function indexesOf(path: IStitchThreadPath): Point[] {
 export function positionOf(canvas: StitchCanvasFacade, point: Point): Dot {
     const space = new ConfigFactory().create().canvas.stitch.dotsSpacing.space / 2;
     return { x: point[0] * space, y: point[1] * space };
+}
+
+export function createFabric(): FabricCanvasFacade {
+    const config = new ConfigFactory().create();
+    return new FabricCanvasFacade(config.canvas.fabric, new FakeInput());
 }
