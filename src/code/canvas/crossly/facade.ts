@@ -3,7 +3,6 @@ import { IInputCanvas } from "../input/types.js";
 import { CrosslyCanvasConfig } from "../../config/types.js";
 import { DrawingBox } from "../utilities/drawingBox.js";
 import { CrosslyCanvasPattern, DotIndex, IBackSideView, ICrosslyCanvasFacade, StitchPattern, Visibility } from "../types.js";
-import { PatternGenerator } from "../utilities/patternGenerator.js";
 import { IFabricRasterDrawingCanvas, IStitchRasterDrawingCanvas, IVectorDrawingCanvas } from "../drawing/types.js";
 
 export class CrosslyCanvasFacade extends CrosslyCanvas implements ICrosslyCanvasFacade {
@@ -73,21 +72,6 @@ export class CrosslyCanvasFacade extends CrosslyCanvas implements ICrosslyCanvas
 
         this.stitchCanvasFacade.useThread(name, color, width);
         this.cueCanvasFacade.useThread(name, color, width);
-    }
-
-    public fill(name: string, color: string, width: number): void {
-        this.ensureAlive();
-
-        // Keep the current fabric; regenerate the stitch pattern to cover every
-        // square, then apply it the same way load() does (one redraw, one change).
-        const fabric = this.fabricCanvasFacade.pattern;
-        const generator = new PatternGenerator();
-        const pattern = generator.generateFullCrossStitch(fabric.columns, fabric.rows, name, color, width);
-
-        this.stitchCanvasFacade.load(fabric.columns, fabric.rows, pattern);
-        //this.cueCanvasFacade.load(fabric.columns, fabric.rows, pattern);
-
-        this.draw();
     }
 
     public undo(): void {

@@ -24,7 +24,7 @@ A part of the page never calls a service. A handler passes its event to a store,
 
 | Folder | What it is for |
 |---|---|
-| `canvas/utilities/` | the typed arrays that hold dots and thread paths, so a redraw creates no objects, the pattern generator behind the "fill" feature and the box around a drawing |
+| `canvas/utilities/` | the typed arrays that hold dots and thread paths, so a redraw creates no objects and the box around a drawing |
 | `data-model/` | turns the canvas pattern into the pattern data model and back |
 | `pattern/` | what a pattern is for the editor: its name and its drawing |
 | `animation/` | plays a pattern back on the canvas, stitch by stitch, and says how far it is |

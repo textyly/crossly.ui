@@ -2,7 +2,7 @@ import { CueCanvasBase } from "./base.js";
 import assert from "../../../asserts/assert.js";
 import { DotsUtility } from "../../utilities/dots.js";
 import { IdGenerator } from "../../utilities/generator.js";
-import { CueCanvasConfig } from "../../../config/types.js";
+import { CueCanvasConfig, ThreadsConfig } from "../../../config/types.js";
 import patternCloning from "../../utilities/arrays/cloning.js";
 import { ICueThreadPath } from "../../utilities/arrays/types.js";
 import { CueThreadPath } from "../../utilities/arrays/thread/cue.js";
@@ -20,6 +20,7 @@ export abstract class CueCanvas extends CueCanvasBase {
     protected _pattern: Array<CueThreadPath>;
     protected _redoPattern: Array<ICueThreadPath> | undefined;
 
+    private readonly defaultThread: ThreadsConfig;
     private readonly minThreadWidth: number;
     private readonly threadWidthZoomStep: number;
 
@@ -34,6 +35,7 @@ export abstract class CueCanvas extends CueCanvasBase {
         this.validateConfig(config);
 
         const threadConfig = config.threads;
+        this.defaultThread = threadConfig;
 
         this._pattern = new Array<CueThreadPath>();
         this.createThread(threadConfig.color, threadConfig.width);
@@ -98,6 +100,11 @@ export abstract class CueCanvas extends CueCanvasBase {
                 lastDotIdx = { dotX: indexX, dotY: indexY };
             }
         });
+
+        if (this._pattern.length === 0) {
+            const { name, color, width } = this.defaultThread;
+            this.useNewThread(name, color, width);
+        }
 
         this.clickedDotIdx = lastDotIdx;
     }
