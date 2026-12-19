@@ -35,6 +35,15 @@ describe('cue canvas', () => {
         expect(redraws).to.equal(0);
     });
 
+    it('follows clicks and undo after loading a pattern that has no paths', () => {
+        const cue = createCue();
+
+        cue.load(20, 20, []);
+
+        expect(() => { click(cue, [[0, 0], [2, 2]]); cue.undo(); }).not.to.throw();
+        expect(cue.pattern).to.have.length(1);
+    });
+
     it('draws once when the thread is changed', () => {
         const canvas = createCue();
         let redraws = 0;

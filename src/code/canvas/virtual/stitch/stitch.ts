@@ -2,7 +2,7 @@ import { Density } from "../types.js";
 import { StitchCanvasBase } from "./base.js";
 import assert from "../../../asserts/assert.js";
 import { DotsUtility } from "../../utilities/dots.js";
-import { StitchCanvasConfig } from "../../../config/types.js";
+import { StitchCanvasConfig, ThreadsConfig } from "../../../config/types.js";
 import patternCloning from "../../utilities/arrays/cloning.js";
 import { IStitchThreadPath } from "../../utilities/arrays/types.js";
 import { StitchThreadPath } from "../../utilities/arrays/thread/stitch.js";
@@ -19,6 +19,7 @@ export abstract class StitchCanvas extends StitchCanvasBase {
     protected _pattern: Array<StitchThreadPath>;
     protected _redoPattern: Array<IStitchThreadPath> | undefined;
 
+    private readonly defaultThread: ThreadsConfig;
     private readonly minThreadWidth: number;
     private readonly threadWidthZoomStep: number;
 
@@ -31,6 +32,7 @@ export abstract class StitchCanvas extends StitchCanvasBase {
         this.validateConfig(config);
 
         const threadConfig = config.threads;
+        this.defaultThread = threadConfig;
         this.minThreadWidth = threadConfig.minWidth;
         this.threadWidthZoomStep = threadConfig.widthZoomStep;
 
@@ -127,6 +129,11 @@ export abstract class StitchCanvas extends StitchCanvasBase {
                 lastDotIdx = { dotX: srcX[index], dotY: srcY[index] };
             }
         });
+
+        if (this._pattern.length === 0) {
+            const { name, color, width } = this.defaultThread;
+            this.useNewThread(name, color, width);
+        }
 
         this.clickedDotIdx = lastDotIdx;
     }

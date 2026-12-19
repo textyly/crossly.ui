@@ -167,6 +167,16 @@ describe('stitch canvas', () => {
             expect(segments[0].side).to.equal(CanvasSide.Front);
         });
 
+        it('can be drawn on after loading a pattern that has no paths', () => {
+            const { canvas, segments } = createStitch();
+
+            canvas.load(20, 20, []);
+            click(canvas, [[0, 0], [2, 2]]);
+
+            expect(segments).to.have.length(1);
+            expect(canvas.pattern).to.have.length(1);
+        });
+
         it('drops an empty path that was in the loaded pattern', () => {
             const { canvas } = createStitch();
 

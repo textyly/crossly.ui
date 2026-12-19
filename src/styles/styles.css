@@ -91,15 +91,6 @@ body {
   pointer-events: auto;
 }
 
-.top-floating-menu label,
-.left-floating-menu label,
-.bottom-floating-menu label {
-  padding: 0.3rem 0.4rem;
-  background-color: rgba(255, 255, 255);
-  font-size: 1.1rem;
-  color: #5f5f5f;
-}
-
 .top-floating-menu button,
 .left-floating-menu button,
 .bottom-floating-menu button {
@@ -191,15 +182,6 @@ body {
 
 #player-speed option {
   font-weight: 600;
-}
-
-#grid-size {
-  display: flex;
-  align-items: center;
-  font-size: 1.3rem;
-  font-weight: bold;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .thread-button-group {
