@@ -1,21 +1,22 @@
 import { IPlayerLayer } from "./types.js";
+import html from "../utilities.ts/html.js";
 
 export class PlayerLayer implements IPlayerLayer {
+    public readonly element: HTMLElement;
     private readonly editor: HTMLElement;
-    private readonly player: HTMLElement;
 
-    constructor(editor: HTMLElement, player: HTMLElement) {
+    constructor(editor: HTMLElement, document: Document) {
         this.editor = editor;
-        this.player = player;
+        this.element = html.getById<HTMLElement>(document, "player");
     }
 
     public open(): void {
         this.editor.inert = true;
-        this.player.hidden = false;
+        this.element.hidden = false;
     }
 
     public close(): void {
-        this.player.hidden = true;
+        this.element.hidden = true;
         this.editor.inert = false;
     }
 }

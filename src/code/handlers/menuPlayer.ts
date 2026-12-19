@@ -13,7 +13,10 @@ export class MenuPlayerHandler extends Base implements IMenuPlayerHandler {
 
         this.menus = menus;
         this.player = player;
+    }
 
+    public startListening(): void {
+        super.ensureAlive();
         this.subscribe();
     }
 

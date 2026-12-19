@@ -38,4 +38,16 @@ export class Dialogs extends Base implements IDialogs {
     public get feedback(): IFeedbackContent {
         return this.feedbackContent;
     }
+
+    public override dispose(): void {
+        super.ensureAlive();
+
+        const contents = [this.home, this.user, this.threadPicker, this.feedback];
+        contents.forEach((content) => {
+            content.hide();
+            content.dispose();
+        });
+
+        super.dispose();
+    }
 }

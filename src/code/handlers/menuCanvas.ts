@@ -13,7 +13,10 @@ export class MenuCanvasHandler extends Base implements IMenuCanvasHandler {
 
         this.menus = menus;
         this.canvas = canvas;
+    }
 
+    public startListening(): void {
+        super.ensureAlive();
         this.subscribe();
     }
 

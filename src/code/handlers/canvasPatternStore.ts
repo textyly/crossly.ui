@@ -12,7 +12,10 @@ export class CanvasPatternStoreHandler extends Base implements ICanvasPatternSto
 
         this.canvas = canvas;
         this.store = store;
+    }
 
+    public startListening(): void {
+        super.ensureAlive();
         this.subscribe();
     }
 

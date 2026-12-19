@@ -7,10 +7,11 @@ One question decides where a test goes: does it need something running? No: it i
 | Kind | Folder | What it covers | Needs | Command |
 |---|---|---|---|---|
 | Unit | `unit/backend/` | the clients of the services, with a fake `fetch`: addresses, bodies, errors, the timeout, and the gzip of a pattern | nothing | `npm test` |
-| Unit | `unit/stores/` | the session store: what it asks, when it creates a guest, and how it reacts to a lost session. The pattern store: when it saves, what it sends, the name it sends it under, and what it does after a failure | nothing | `npm test` |
+| Unit | `unit/stores/` | the session store: what it asks, when it creates a guest, and how it reacts to a lost session. The pattern store: when it saves, what it sends, the name it sends it under, that an opened pattern is updated and not copied, and what it does after a failure | nothing | `npm test` |
 | Unit | `unit/repositories/` | the patterns repository: what it lists, sends and gives back, and that it passes on nothing the rules refuse | nothing | `npm test` |
 | Unit | `unit/handlers/` | that a change of the canvas reaches the store, when the drawing is saved, and that the buttons of the player reach it | nothing | `npm test` |
 | Unit | `unit/canvas/` | how stitching, loading and undo behave, when the view moves to a point, and the box around a drawing, with a fake input | nothing | `npm test` |
+| Unit | `unit/loading/` | that the loading layer blocks the editor and gives it back | nothing | `npm test` |
 | Unit | `unit/player/` | what the player does when it opens, closes, changes size and its buttons are pressed, and how fast it plays | nothing | `npm test` |
 | Unit | `unit/animation/` | the steps of a playback: that each point is brought into view, how far it is and whether it is playing | nothing | `npm test` |
 | Unit | `unit/dialog/` | reading the thread width of the colour window | nothing | `npm test` |

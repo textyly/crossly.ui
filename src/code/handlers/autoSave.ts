@@ -5,13 +5,19 @@ import { IPatternStore } from "../stores/pattern/types.js";
 
 export class AutoSaveHandler extends Base implements IAutoSaveHandler {
     private readonly store: IPatternStore;
-    private readonly timer: ReturnType<typeof setInterval>;
+    private readonly config: PatternConfig;
+    private timer?: ReturnType<typeof setInterval>;
 
     constructor(store: IPatternStore, config: PatternConfig) {
         super(AutoSaveHandler.name);
 
         this.store = store;
-        this.timer = setInterval(this.handleInterval.bind(this), config.saveIntervalMs);
+        this.config = config;
+    }
+
+    public startListening(): void {
+        super.ensureAlive();
+        this.timer = setInterval(this.handleInterval.bind(this), this.config.saveIntervalMs);
     }
 
     public override dispose(): void {

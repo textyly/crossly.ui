@@ -1,16 +1,20 @@
 import { IDisposable } from "../types.js";
 
-export interface IMenuCanvasHandler extends IDisposable {
+export interface IHandler extends IDisposable {
+    startListening(): void;
 }
 
-export interface IMenuDialogHandler extends IDisposable {
+export interface IMenuCanvasHandler extends IHandler {
 }
 
-export interface IMenuPlayerHandler extends IDisposable {
+export interface IMenuDialogHandler extends IHandler {
 }
 
-export interface IAutoSaveHandler extends IDisposable {
+export interface IMenuPlayerHandler extends IHandler {
 }
 
-export interface ICanvasPatternStoreHandler extends IDisposable {
+export interface IAutoSaveHandler extends IHandler {
+}
+
+export interface ICanvasPatternStoreHandler extends IHandler {
 }

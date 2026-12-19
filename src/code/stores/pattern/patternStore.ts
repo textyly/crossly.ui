@@ -4,12 +4,12 @@ import type { IPatternStore } from './types.js';
 import type { ISessionStore } from '../session/types.js';
 import { minPathPoints } from '../../data-model/consts.js';
 import type { CrosslyCanvasPattern } from '../../canvas/types.js';
-import type { IPatternsRepository } from '../../repositories/patterns/types.js';
+import type { IPatternsRepository, OpenedPattern } from '../../repositories/patterns/types.js';
 
 export class PatternStore extends Base implements IPatternStore {
     private patternId?: string;
     private patternName: string;
-    private pattern?: CrosslyCanvasPattern;
+    private pattern: CrosslyCanvasPattern;
 
     private patternChanged: boolean;
     private savingInProgress: boolean;
@@ -17,12 +17,14 @@ export class PatternStore extends Base implements IPatternStore {
     public constructor(
         private readonly repository: IPatternsRepository,
         private readonly session: ISessionStore,
-        defaultPatternName: string,
+        opened: OpenedPattern,
     ) {
         super(PatternStore.name);
-        this.assertName(defaultPatternName);
+        this.assertName(opened.name);
 
-        this.patternName = defaultPatternName;
+        this.patternId = opened.id;
+        this.patternName = opened.name;
+        this.pattern = opened.drawing;
         this.patternChanged = false;
         this.savingInProgress = false;
     }
@@ -59,7 +61,7 @@ export class PatternStore extends Base implements IPatternStore {
     }
 
     private async saveCore(): Promise<void> {
-        if (!this.pattern || !this.patternChanged || !this.isWorthSaving(this.pattern)) {
+        if (!this.patternChanged || !this.isWorthSaving(this.pattern)) {
             return;
         }
 
