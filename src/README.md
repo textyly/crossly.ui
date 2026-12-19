@@ -1,17 +1,18 @@
 # The editor's code
 
-`index.html` is the page, `styles/` and `icons/` dress it, and `code/` is the TypeScript that becomes the one script of the page. [`../scripts/bundle.js`](../scripts/bundle.js) bundles it from `code/main.ts`.
+`index.html` is the page, `styles/` and `icons/` dress it, and `code/` is the TypeScript that becomes the one script of the page. [`../scripts/bundle.js`](../scripts/bundle.js) bundles it from `code/main.ts`, which only starts `code/startup.ts`.
 
 ## How a click travels
 
 ```
-main.ts                 creates the pieces and connects them
+startup.ts              creates the pieces, connects them and opens the latest pattern
 canvas/input/           turns pointer, wheel and touch events into positions; the player's only moves the fabric
 canvas/virtual/         holds the geometry and the state: which dot, which stitch, how far zoomed
 canvas/drawing/         renders what the virtual canvases tell it: raster for fabric and stitches, SVG for the cue
 canvas/crossly/         ties the layers into one canvas and builds it from the page
 menu/ and dialog/       the buttons and windows of the page; they only raise events
 player/                 the screen over the editor that plays the drawing, on a canvas of its own
+loading/                the layer that blocks the editor while it starts
 handlers/               connect menus, dialogs, the canvas and the save timer to the stores and each other
 stores/                 decide what a result or an error means
 repositories/           the way to the saved patterns: give and take drawings, converted and checked
@@ -19,6 +20,10 @@ backend/                the clients of the services: requests and nothing more
 ```
 
 A part of the page never calls a service. A handler passes its event to a store, and the store uses a client. For saved patterns the store goes through the repository, which uses the client.
+
+A handler does nothing until `listen()` is called, and stops when it is disposed.
+
+At the start the editor is blocked while the latest saved pattern is looked for, so that nothing is drawn which the pattern would then replace. It does not wait for ever: after the time set in `config/`, or after an error, it opens an empty pattern. Nothing is saved for an empty pattern until a stitch is drawn.
 
 ## Where the rest is
 
@@ -38,7 +43,7 @@ A part of the page never calls a service. A handler passes its event to a store,
 ## Rules for this folder
 
 - A layer talks to the next one through an interface, declared in its `types.ts`.
-- `main.ts` only wires. A job gets its own class or file.
+- `startup.ts` only wires and starts. A job gets its own class or file.
 - The virtual canvases never draw, and the drawing canvases know no grid maths.
 - A client in `backend/` has no state and makes no decision about an error. The status is in the `HttpError`, and a store decides.
 - The pattern data model and its rules come from the contracts package. Do not write a second copy.

@@ -7,7 +7,7 @@ await esbuild.build({
     outfile: "./dist/code/main.js",
     bundle: true,
     format: "esm",
-    target: "es2020",
+    target: "es2022",
     sourcemap: true,
     minify,
     logLevel: "info",

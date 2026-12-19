@@ -7,18 +7,19 @@ import type { ISessionStore } from '../../../src/code/stores/session/types.js';
 import { SessionStore } from '../../../src/code/stores/session/sessionStore.js';
 import { PatternStore } from '../../../src/code/stores/pattern/patternStore.js';
 import { DataModelValidator } from '@textyly/crossly-private-persistence-contracts';
-import type { IPatternsRepository } from '../../../src/code/repositories/patterns/types.js';
+import type { IPatternsRepository, OpenedPattern } from '../../../src/code/repositories/patterns/types.js';
 import { PatternsRepository } from '../../../src/code/repositories/patterns/patternsRepository.js';
 
 describe('pattern store', () => {
-    function createStore() {
+    function createStore(opened?: OpenedPattern) {
         const auth = new FakeAuth();
         const client = new FakePatterns();
         const session = new SessionStore(auth);
         const converter = new Converter();
         const validator = new DataModelValidator();
         const repository = new PatternsRepository(client, converter, validator);
-        const store = new PatternStore(repository, session, defaultName);
+        const blank = { name: defaultName, drawing: createPattern() };
+        const store = new PatternStore(repository, session, opened ?? blank);
 
         return { auth, client, store };
     }
@@ -74,6 +75,21 @@ describe('pattern store', () => {
         expect(client.requests[1].model.pattern[0].needlePath.indexesX).to.deep.equal([1, 2, 3]);
     });
 
+    it('updates the pattern it was opened with, under its name, once it changes', async () => {
+        const opened = { id: 'saved', name: 'Rose', drawing: oneSegment() };
+        const { client, store } = createStore(opened);
+
+        await store.save();
+        const before = client.requests.length;
+        store.change(twoSegments());
+        await store.save();
+
+        expect(before).to.equal(0);
+        expect(client.requests.map((request) => request.kind)).to.deep.equal(['replace']);
+        expect(client.requests[0].id).to.equal('saved');
+        expect(client.requests[0].model.name).to.equal('Rose');
+    });
+
     it('creates the pattern with the name it was given before the first save', async () => {
         const { client, store } = createStore();
 
@@ -98,11 +114,13 @@ describe('pattern store', () => {
 
     const noNames = [undefined, null, '', '   '] as unknown as string[];
 
-    it('cannot be made without a default name', () => {
+    it('cannot be made from a pattern without a name', () => {
         const repository = {} as IPatternsRepository;
         const session = {} as ISessionStore;
 
-        noNames.forEach((name) => expect(() => new PatternStore(repository, session, name)).to.throw(/name/));
+        const drawing = createPattern();
+
+        noNames.forEach((name) => expect(() => new PatternStore(repository, session, { name, drawing })).to.throw(/name/));
     });
 
     it('refuses a missing or blank name and keeps the one it has', async () => {

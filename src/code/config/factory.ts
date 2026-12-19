@@ -40,7 +40,8 @@ export class ConfigFactory {
     private createPatternConfig(): PatternConfig {
         const patternConfig = {
             saveIntervalMs: 30000,
-            defaultName: "Untitled"
+            defaultName: "Untitled",
+            openTimeoutMs: 5000
         };
         return patternConfig;
     }

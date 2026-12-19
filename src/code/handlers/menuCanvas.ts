@@ -6,58 +6,59 @@ import { ChangeThreadEvent, IMenus } from "../menu/menus/types.js";
 
 export class MenuCanvasHandler extends Base implements IMenuCanvasHandler {
     private readonly menus: IMenus;
-    private readonly canvas: ICrosslyCanvasFacade;
 
-    constructor(menus: IMenus, canvas: ICrosslyCanvasFacade) {
+    constructor(menus: IMenus) {
         super(MenuCanvasHandler.name);
 
         this.menus = menus;
-        this.canvas = canvas;
-
-        this.subscribe();
     }
 
-    private handleMenuUndo(): void {
+    public listen(canvas: ICrosslyCanvasFacade): void {
+        super.ensureAlive();
+        this.subscribe(canvas);
+    }
+
+    private handleMenuUndo(canvas: ICrosslyCanvasFacade): void {
         super.ensureAlive();
 
-        this.canvas.undo();
+        canvas.undo();
     }
 
-    private handleMenuRedo(): void {
+    private handleMenuRedo(canvas: ICrosslyCanvasFacade): void {
         super.ensureAlive();
 
-        this.canvas.redo();
+        canvas.redo();
     }
 
-    private handleMenuZoomIn(): void {
+    private handleMenuZoomIn(canvas: ICrosslyCanvasFacade): void {
         super.ensureAlive();
 
-        this.canvas.zoomIn();
+        canvas.zoomIn();
     }
 
-    private handleMenuZoomOut(): void {
+    private handleMenuZoomOut(canvas: ICrosslyCanvasFacade): void {
         super.ensureAlive();
 
-        this.canvas.zoomOut();
+        canvas.zoomOut();
     }
 
-    private handleMenuToggleSplitView(): void {
+    private handleMenuToggleSplitView(canvas: ICrosslyCanvasFacade): void {
         super.ensureAlive();
 
-        this.canvas.toggleSplitView();
+        canvas.toggleSplitView();
     }
 
-    private handleMenuChangeThread(event: ChangeThreadEvent): void {
+    private handleMenuChangeThread(canvas: ICrosslyCanvasFacade, event: ChangeThreadEvent): void {
         super.ensureAlive();
 
-        this.canvas.useThread(event.thread.name, event.thread.color, event.thread.width); // TODO:
+        canvas.useThread(event.thread.name, event.thread.color, event.thread.width); // TODO:
     }
 
-    private handleBackSideMenuClose(): void {
+    private handleBackSideMenuClose(canvas: ICrosslyCanvasFacade): void {
         super.ensureAlive();
 
         // close button is being clicked so back side view is visible, just toggle
-        this.canvas.toggleSplitView();
+        canvas.toggleSplitView();
     }
 
     private handleCanvasChangeStitchPattern(event: ChangeStitchPatternEvent): void {
@@ -79,41 +80,41 @@ export class MenuCanvasHandler extends Base implements IMenuCanvasHandler {
         }
     }
 
-    private subscribe(): void {
-        this.subscribeCanvas();
-        this.subscribeMenu();
+    private subscribe(canvas: ICrosslyCanvasFacade): void {
+        this.subscribeCanvas(canvas);
+        this.subscribeMenu(canvas);
     }
 
-    private subscribeCanvas(): void {
-        const loadPatternUn = this.canvas.onChangeStitchPattern(this.handleCanvasChangeStitchPattern.bind(this));
+    private subscribeCanvas(canvas: ICrosslyCanvasFacade): void {
+        const loadPatternUn = canvas.onChangeStitchPattern(this.handleCanvasChangeStitchPattern.bind(this));
         super.registerUn(loadPatternUn);
     }
 
-    private subscribeMenu(): void {
+    private subscribeMenu(canvas: ICrosslyCanvasFacade): void {
         const paletteMenu = this.menus.threadPalette;
-        const changeThreadUn = paletteMenu.onChangeThread(this.handleMenuChangeThread.bind(this));
+        const changeThreadUn = paletteMenu.onChangeThread(this.handleMenuChangeThread.bind(this, canvas));
         super.registerUn(changeThreadUn);
 
         const undoMenu = this.menus.undo;
-        const undoUn = undoMenu.onUndo(this.handleMenuUndo.bind(this));
+        const undoUn = undoMenu.onUndo(this.handleMenuUndo.bind(this, canvas));
         super.registerUn(undoUn);
 
-        const redoUn = undoMenu.onRedo(this.handleMenuRedo.bind(this));
+        const redoUn = undoMenu.onRedo(this.handleMenuRedo.bind(this, canvas));
         super.registerUn(redoUn);
 
         const zoomMenu = this.menus.zoom;
-        const zoominUn = zoomMenu.onZoomIn(this.handleMenuZoomIn.bind(this));
+        const zoominUn = zoomMenu.onZoomIn(this.handleMenuZoomIn.bind(this, canvas));
         super.registerUn(zoominUn);
 
-        const zoomoutUn = zoomMenu.onZoomOut(this.handleMenuZoomOut.bind(this));
+        const zoomoutUn = zoomMenu.onZoomOut(this.handleMenuZoomOut.bind(this, canvas));
         super.registerUn(zoomoutUn);
 
         const splitViewMenu = this.menus.splitView;
-        const splitUn = splitViewMenu.onToggleSplitView(this.handleMenuToggleSplitView.bind(this));
+        const splitUn = splitViewMenu.onToggleSplitView(this.handleMenuToggleSplitView.bind(this, canvas));
         super.registerUn(splitUn);
 
         const closeMenu = this.menus.close;
-        const closeUn = closeMenu.onClose(this.handleBackSideMenuClose.bind(this));
+        const closeUn = closeMenu.onClose(this.handleBackSideMenuClose.bind(this, canvas));
         super.registerUn(closeUn);
     }
 }

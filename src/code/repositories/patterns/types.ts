@@ -2,6 +2,7 @@ import type { Pattern } from '../../pattern/types.js';
 import type { PatternSummary } from '@textyly/crossly-private-persistence-contracts';
 
 export type PersistedPattern = Pattern & { id: string };
+export type OpenedPattern = Pattern & { id?: string };
 
 export interface IPatternsRepository {
     list(): Promise<PatternSummary[]>;

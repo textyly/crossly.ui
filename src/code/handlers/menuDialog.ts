@@ -12,7 +12,10 @@ export class MenuDialogHandler extends Base implements IMenuDialogHandler {
 
         this.menu = menu;
         this.dialogs = dialogs;
+    }
 
+    public listen(): void {
+        super.ensureAlive();
         this.subscribe();
     }
 

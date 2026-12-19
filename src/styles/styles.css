@@ -63,6 +63,43 @@ body {
   z-index: 3;
 }
 
+#loading {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-content: center;
+  place-items: center;
+  background-color: rgba(255, 255, 255, 0.6);
+  color: #5f5f5f;
+  font-family: sans-serif;
+  font-size: 1.4rem;
+}
+
+#loading[hidden] {
+  display: none;
+}
+
+/* The text lies over the circle, so it does not turn with it */
+#loading>div {
+  grid-area: 1 / 1;
+}
+
+.loading-circle {
+  width: 9rem;
+  height: 9rem;
+  border: 0.8rem solid rgba(95, 95, 95, 0.2);
+  border-top-color: #5f5f5f;
+  border-radius: 50%;
+  animation: loading-turn 1s linear infinite;
+}
+
+@keyframes loading-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* The player layer lies over the editor */
 #player {
   position: absolute;
