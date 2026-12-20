@@ -25,8 +25,14 @@ export class PatternStore extends Base implements IPatternStore {
         this.patternId = opened.id;
         this.patternName = opened.name;
         this.pattern = opened.drawing;
+
         this.patternChanged = false;
         this.savingInProgress = false;
+    }
+
+    public get name(): string {
+        super.ensureAlive();
+        return this.patternName;
     }
 
     public rename(name: string): void {

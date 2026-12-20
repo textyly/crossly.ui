@@ -1,28 +1,42 @@
 import { IDisposable, Listener, VoidListener, VoidUnsubscribe } from "../../types.js";
 
+export type RenameEvent = { name: string };
+export type RenameListener = Listener<RenameEvent>;
+
 export type Threads = Array<Thread>;
 
 export interface IMenus extends IDisposable {
-    get home(): IHomeMenu;
-    get user(): IUserMenu;
+    get patterns(): IPatternsMenu;
+    get account(): IAccountMenu;
+    get share(): IShareMenu;
+    get patternName(): IPatternNameMenu;
     get undo(): IUndoMenu;
     get zoom(): IZoomMenu;
     get threadPalette(): IThreadPaletteMenu;
     get splitView(): ISplitViewMenu;
     get close(): ICloseMenu;
-    get feedback(): IFeedbackMenu;
     get watch(): IWatchMenu;
     get closePlayer(): IClosePlayerMenu;
     get playback(): IPlaybackMenu;
     get playerSplit(): IPlayerSplitMenu;
 }
 
-export interface IHomeMenu extends IDisposable {
-    onOpenHome(listener: VoidListener): VoidUnsubscribe;
+export interface IPatternsMenu extends IDisposable {
+    onOpenPatterns(listener: VoidListener): VoidUnsubscribe;
 }
 
-export interface IUserMenu extends IDisposable {
-    onOpenUser(listener: VoidListener): VoidUnsubscribe;
+export interface IAccountMenu extends IDisposable {
+    onOpenAccount(listener: VoidListener): VoidUnsubscribe;
+}
+
+export interface IPatternNameMenu extends IDisposable {
+    show(name: string): void;
+
+    onRename(listener: RenameListener): VoidUnsubscribe;
+}
+
+export interface IShareMenu extends IDisposable {
+    onOpenShare(listener: VoidListener): VoidUnsubscribe;
 }
 
 export interface IThreadPaletteMenu extends IDisposable {
@@ -49,10 +63,6 @@ export interface ISplitViewMenu extends IDisposable {
 
 export interface ICloseMenu extends IDisposable {
     onClose(listener: VoidListener): VoidUnsubscribe;
-}
-
-export interface IFeedbackMenu extends IDisposable {
-    onFeedback(listener: VoidListener): VoidUnsubscribe;
 }
 
 export interface IWatchMenu extends IDisposable {

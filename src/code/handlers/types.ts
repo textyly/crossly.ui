@@ -13,6 +13,9 @@ export interface IMenuDialogHandler extends IHandler {
 export interface IMenuPlayerHandler extends IHandler {
 }
 
+export interface IMenuPatternStoreHandler extends IHandler {
+}
+
 export interface IAutoSaveHandler extends IHandler {
 }
 

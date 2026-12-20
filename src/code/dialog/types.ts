@@ -2,10 +2,10 @@ import { Thread } from "../menu/menus/types.js";
 import { IDisposable, Listener, VoidListener, VoidUnsubscribe } from "../types.js";
 
 export interface IDialogs extends IDisposable {
-    home: IHomeContent;
-    user: IUserContent;
+    patterns: IPatternsContent;
+    account: IAccountContent;
+    share: IShareContent;
     threadPicker: IThreadPickerContent;
-    feedback: IFeedbackContent;
 }
 
 export interface IDialogContent extends IDisposable {
@@ -13,17 +13,17 @@ export interface IDialogContent extends IDisposable {
     hide(): void;
 }
 
-export interface IHomeContent extends IDialogContent, IDisposable {
+export interface IPatternsContent extends IDialogContent, IDisposable {
 }
 
-export interface IUserContent extends IDialogContent, IDisposable {
+export interface IAccountContent extends IDialogContent, IDisposable {
+}
+
+export interface IShareContent extends IDialogContent, IDisposable {
 }
 
 export interface IThreadPickerContent extends IDialogContent, IDisposable {
     onPickThread(listener: PickThreadListener): VoidUnsubscribe;
-}
-
-export interface IFeedbackContent extends IDialogContent {
 }
 
 export type PickThreadEvent = { thread: Thread };

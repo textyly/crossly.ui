@@ -99,6 +99,8 @@ export class ThreadPaletteMenu extends Base implements IThreadPaletteMenu {
         button.style.backgroundColor = thread.color;
         button.dataset.threadName = thread.name;
         button.dataset.threadWidth = thread.width.toString();
+        button.title = `${thread.name}, width ${thread.width}`;
+        button.ariaLabel = button.title;
 
         this.subscribeThreadButton(button);
 

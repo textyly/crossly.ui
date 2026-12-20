@@ -40,6 +40,7 @@ The editor connects to the services first, so that a person can come back to wha
 - [ ] Showing whether the drawing is saving, saved or not saved.
 - [ ] What happens when the session is lost while drawing.
 - [ ] A new pattern with a chosen size. Today it is always 1100 x 1100.
+- [x] The open pattern is renamed in the box beside the menus.
 - [ ] The list of patterns: open, rename and delete, 20 at a time.
 
 Done when a reload brings the drawing back.
@@ -57,7 +58,8 @@ Done when a person signs in and keeps their patterns.
 - [ ] The colour window fits a small screen.
 - [ ] The thread list does not depend on hovering.
 - [ ] Real default threads instead of the test ones.
-- [ ] The Home, User and Feedback windows have content, or are removed.
+- [ ] The Patterns, Account and Share windows have content.
+- [ ] The YouTube and Facebook buttons lead to the project's own channel and page, with the logos as their owners publish them.
 - [x] Watch: the drawing is stitched from a blank fabric on a screen over the editor, and the view follows the needle.
 - [x] Watch can be paused, restarted, stepped and sped up or slowed down, and shows its progress and both sides.
 - [ ] Dragging the progress bar in Watch.
