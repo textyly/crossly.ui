@@ -21,6 +21,7 @@ import { MenuCanvasHandler } from "./handlers/menuCanvas.js";
 import { MenuDialogHandler } from "./handlers/menuDialog.js";
 import { MenuPlayerHandler } from "./handlers/menuPlayer.js";
 import { CrosslyCanvasAnimationFactory } from "./animation/factory.js";
+import { MenuPatternStoreHandler } from "./handlers/menuPatternStore.js";
 import { CrosslyCanvasFacadeFactory } from "./canvas/crossly/factory.js";
 import { CanvasPatternStoreHandler } from "./handlers/canvasPatternStore.js";
 import { IPatternsRepository, OpenedPattern, PersistedPattern } from "./repositories/patterns/types.js";
@@ -40,6 +41,7 @@ export class Startup extends Base {
     private menuCanvasHandler?: IHandler;
     private menuDialogHandler?: IHandler;
     private menuPlayerHandler?: IHandler;
+    private menuPatternStoreHandler?: IHandler;
     private canvasPatternStoreHandler?: IHandler;
     private autoSaveHandler?: IHandler;
 
@@ -60,7 +62,7 @@ export class Startup extends Base {
 
         try {
             const canvas = this.createCanvas();
-            this.createUserInterface(canvas);
+            const menus = this.createUserInterface(canvas);
 
             const backendFactory = new BackendFactory();
             const backend = backendFactory.create(window, this.config.http);
@@ -72,7 +74,7 @@ export class Startup extends Base {
             const latest = await this.getLatest(session, patterns, empty);
 
             this.open(canvas, latest);
-            this.keepSaved(canvas, session, patterns, latest);
+            this.keepSaved(canvas, menus, session, patterns, latest);
         } finally {
             loading.hide();
         }
@@ -83,6 +85,7 @@ export class Startup extends Base {
 
         this.autoSaveHandler?.dispose();
         this.canvasPatternStoreHandler?.dispose();
+        this.menuPatternStoreHandler?.dispose();
         this.menuPlayerHandler?.dispose();
         this.menuDialogHandler?.dispose();
         this.menuCanvasHandler?.dispose();
@@ -105,7 +108,7 @@ export class Startup extends Base {
         return canvas;
     }
 
-    private createUserInterface(canvas: ICrosslyCanvasFacade): void {
+    private createUserInterface(canvas: ICrosslyCanvasFacade): IMenus {
         const menus = new Menus(document);
         this.menus = menus;
         this.menuCanvasHandler = new MenuCanvasHandler(menus, canvas);
@@ -122,6 +125,8 @@ export class Startup extends Base {
         this.player = player;
         this.menuPlayerHandler = new MenuPlayerHandler(menus, player);
         this.menuPlayerHandler.startListening();
+
+        return menus;
     }
 
     private createEmptyPattern(canvas: ICrosslyCanvasFacade): OpenedPattern {
@@ -169,6 +174,7 @@ export class Startup extends Base {
 
     private keepSaved(
         canvas: ICrosslyCanvasFacade,
+        menus: IMenus,
         session: ISessionStore,
         patterns: IPatternsRepository,
         opened: OpenedPattern): void {
@@ -177,6 +183,8 @@ export class Startup extends Base {
         this.store = store;
         this.canvasPatternStoreHandler = new CanvasPatternStoreHandler(canvas, store);
         this.canvasPatternStoreHandler.startListening();
+        this.menuPatternStoreHandler = new MenuPatternStoreHandler(menus, store);
+        this.menuPatternStoreHandler.startListening();
         this.autoSaveHandler = new AutoSaveHandler(store, this.config.pattern);
         this.autoSaveHandler.startListening();
     }

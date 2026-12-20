@@ -15,53 +15,63 @@
             <div id="front-side-container" class="side-container front">
 
                 <div class="top-floating-menu left">
-                    <button id="open-home" class="action-button">
-                        <img src="./icons/home.svg" />
-                    </button>
-                    <button id="open-user" class="action-button">
+                    <button id="open-account" class="action-button" title="Account" aria-label="Account">
                         <img src="./icons/user.svg" />
                     </button>
+                    <button id="open-patterns" class="action-button" title="Your patterns" aria-label="Patterns">
+                        <img src="./icons/patterns.svg" />
+                    </button>
+                    <input id="pattern-name" type="text" title="Rename the pattern" aria-label="Pattern name" autocomplete="off" spellcheck="false" />
                 </div>
 
                 <div class="top-floating-menu right">
-                    <button id="undo" class="action-button">
-                        <img src="./icons/undo.svg" />
-                    </button>
-                    <button id="redo" class="action-button">
-                        <img src="./icons/redo.svg" />
-                    </button>
-                    <button id="toggle-split-view" class="action-button">
-                        <img src="./icons/split.svg" />
+                    <a class="brand-link" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" title="YouTube" aria-label="YouTube">
+                        <img class="youtube-logo" src="./icons/youtube.png" alt="" />
+                    </a>
+                    <a class="brand-link" href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook">
+                        <img class="facebook-logo" src="./icons/facebook.png" alt="" />
+                    </a>
+                    <button id="open-share" class="action-button" title="Share this pattern" aria-label="Share">
+                        <img src="./icons/share.svg" />
                     </button>
                 </div>
 
                 <div class="left-floating-menu center">
                     <div>
-                        <img src="./icons/palette.svg" />
+                        <img src="./icons/palette.svg" title="Threads" alt="Threads" />
                     </div>
                     <div id="thread-buttons-container" class="thread-button-group">
                         <!--color buttons will be added dynamically-->
-                        <button id="add-thread" class="action-button">
+                        <button id="add-thread" class="action-button" title="Add a thread" aria-label="Add a thread">
                             <img src="./icons/add.svg" />
                         </button>
                     </div>
                 </div>
 
                 <div class="bottom-floating-menu left">
-                    <button id="open-player" class="action-button">
+                    <button id="zoom-in" class="action-button" title="Zoom in" aria-label="Zoom in">
+                        <img src="./icons/zoomin.svg" />
+                    </button>
+                    <button id="zoom-out" class="action-button" title="Zoom out" aria-label="Zoom out">
+                        <img src="./icons/zoomout.svg" />
+                    </button>
+                </div>
+
+                <div class="bottom-floating-menu center">
+                    <button id="open-player" class="action-button" title="Watch it being stitched" aria-label="Watch">
                         <img src="./icons/play.svg" />
                     </button>
                 </div>
 
                 <div class="bottom-floating-menu right">
-                    <button id="zoom-in" class="action-button">
-                        <img src="./icons/zoomin.svg" />
+                    <button id="undo" class="action-button" title="Undo" aria-label="Undo">
+                        <img src="./icons/undo.svg" />
                     </button>
-                    <button id="zoom-out" class="action-button">
-                        <img src="./icons/zoomout.svg" />
+                    <button id="redo" class="action-button" title="Redo" aria-label="Redo">
+                        <img src="./icons/redo.svg" />
                     </button>
-                    <button id="open-feedback" class="action-button">
-                        <img src="./icons/feedback.svg" />
+                    <button id="toggle-split-view" class="action-button" title="Front and back" aria-label="Front and back">
+                        <img src="./icons/split.svg" />
                     </button>
                 </div>
 
@@ -75,7 +85,7 @@
             <div class="side-container back">
 
                 <div class="top-floating-menu right">
-                    <button id="close-back" class="action-button">
+                    <button id="close-back" class="action-button" title="Close the back" aria-label="Close the back">
                         <img src="./icons/close.svg" />
                     </button>
                 </div>
@@ -93,28 +103,28 @@
         </div>
         <div id="player" hidden>
             <div class="top-floating-menu right">
-                <button id="player-split" class="action-button">
+                <button id="player-split" class="action-button" title="Front and back" aria-label="Front and back">
                     <img src="./icons/split.svg" />
                 </button>
-                <button id="close-player" class="action-button">
+                <button id="close-player" class="action-button" title="Back to drawing" aria-label="Back to drawing">
                     <img src="./icons/close.svg" />
                 </button>
             </div>
             <div class="bottom-floating-menu center">
-                <button id="player-restart" class="action-button">
+                <button id="player-restart" class="action-button" title="Start again" aria-label="Start again">
                     <img src="./icons/restart.svg" />
                 </button>
-                <button id="player-previous" class="action-button">
+                <button id="player-previous" class="action-button" title="One step back" aria-label="One step back">
                     <img src="./icons/previous.svg" />
                 </button>
-                <button id="player-toggle" class="action-button">
+                <button id="player-toggle" class="action-button" title="Play or pause" aria-label="Play or pause">
                     <img class="toggle-icon" src="./icons/pause.svg" />
                 </button>
-                <button id="player-next" class="action-button">
+                <button id="player-next" class="action-button" title="One step forward" aria-label="One step forward">
                     <img src="./icons/next.svg" />
                 </button>
-                <progress id="player-progress" max="1" value="0"></progress>
-                <select id="player-speed">
+                <progress id="player-progress" title="Progress" aria-label="Progress" max="1" value="0"></progress>
+                <select id="player-speed" title="Speed" aria-label="Speed">
                     <option value="0.25">0.25×</option>
                     <option value="0.5">0.5×</option>
                     <option value="0.75">0.75×</option>
@@ -142,7 +152,7 @@
     <div id="modal-overlay">
         <div id="modal-dialog">
             <div class="top-floating-menu right">
-                <button id="close-dialog" class="action-button">
+                <button id="close-dialog" class="action-button" title="Close" aria-label="Close">
                     <img src="./icons/close.svg" />
                 </button>
             </div>
@@ -150,11 +160,14 @@
         </div>
         <div id="hidden-dialog-contents" style="display: none;">
             <!-- Contents will be cut to the modal dialog dynamically-->
-            <div id="home-content" class="dialog-content">
-                <h2>Home</h2>
+            <div id="patterns-content" class="dialog-content">
+                <h2>Patterns</h2>
             </div>
-            <div id="user-content" class="dialog-content">
-                <h2>User</h2>
+            <div id="account-content" class="dialog-content">
+                <h2>Account</h2>
+            </div>
+            <div id="share-content" class="dialog-content">
+                <h2>Share</h2>
             </div>
             <div id="thread-picker-content" class="dialog-content">
                 <div class="thread-picker-layout">
@@ -183,9 +196,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-            <div id="feedback-content" class="dialog-content">
-                <h2>Feedback</h2>
             </div>
         </div>
     </div>

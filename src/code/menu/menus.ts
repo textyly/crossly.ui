@@ -1,25 +1,27 @@
 import { Base } from "../general/base.js";
 import { UndoMenu } from "./menus/undo.js";
 import { ZoomMenu } from "./menus/zoom.js";
-import { HomeMenu } from "./menus/home.js";
-import { UserMenu } from "./menus/user.js";
 import html from "../utilities.ts/html.js";
 import { CloseMenu } from "./menus/close.js";
 import { WatchMenu } from "./menus/watch.js";
+import { ShareMenu } from "./menus/share.js";
+import { AccountMenu } from "./menus/account.js";
+import { SplitViewMenu } from "./menus/split.js";
+import { PatternsMenu } from "./menus/patterns.js";
 import { PlaybackMenu } from "./menus/playback.js";
+import { ThreadPaletteMenu } from "./menus/palette.js";
+import { PatternNameMenu } from "./menus/patternName.js";
 import { PlayerSplitMenu } from "./menus/playerSplit.js";
 import { ClosePlayerMenu } from "./menus/closePlayer.js";
-import { SplitViewMenu } from "./menus/split.js";
-import { FeedbackMenu } from "./menus/feedback.js";
-import { ThreadPaletteMenu } from "./menus/palette.js";
 import {
     IMenus,
     IUndoMenu,
     IZoomMenu,
-    IHomeMenu,
-    IUserMenu,
+    IPatternsMenu,
+    IAccountMenu,
+    IShareMenu,
+    IPatternNameMenu,
     ICloseMenu,
-    IFeedbackMenu,
     ISplitViewMenu,
     IThreadPaletteMenu,
     IWatchMenu,
@@ -32,18 +34,20 @@ export class Menus extends Base implements IMenus {
     private readonly topLeftMenuClassName = "top-floating-menu.left";
     private readonly leftCenterMenuClassName = "left-floating-menu.center";
     private readonly topRightMenuClassName = "top-floating-menu.right";
-    private readonly bottomRightMenuClassName = "bottom-floating-menu.right";
     private readonly bottomLeftMenuClassName = "bottom-floating-menu.left";
+    private readonly bottomRightMenuClassName = "bottom-floating-menu.right";
+    private readonly bottomCenterMenuClassName = "bottom-floating-menu.center";
     private readonly backSideClassName = "side-container.back";
 
-    private readonly homeMenu: IHomeMenu;
-    private readonly userMenu: IUserMenu;
+    private readonly patternsMenu: IPatternsMenu;
+    private readonly accountMenu: IAccountMenu;
+    private readonly shareMenu: IShareMenu;
+    private readonly patternNameMenu: IPatternNameMenu;
     private readonly undoMenu: IUndoMenu;
     private readonly zoomMenu: IZoomMenu;
     private readonly threadPaletteMenu: IThreadPaletteMenu;
     private readonly splitViewMenu: ISplitViewMenu;
     private readonly closeMenu: ICloseMenu;
-    private readonly feedbackMenu: IFeedbackMenu;
     private readonly watchMenu: IWatchMenu;
     private readonly closePlayerMenu: IClosePlayerMenu;
     private readonly playbackMenu: IPlaybackMenu;
@@ -53,22 +57,25 @@ export class Menus extends Base implements IMenus {
         super(Menus.name);
 
         const topLeftMenu = html.getByClass(document, this.topLeftMenuClassName);
-        this.homeMenu = new HomeMenu(topLeftMenu);
-        this.userMenu = new UserMenu(topLeftMenu);
+        this.patternsMenu = new PatternsMenu(topLeftMenu);
+        this.accountMenu = new AccountMenu(topLeftMenu);
+        this.patternNameMenu = new PatternNameMenu(topLeftMenu);
 
         const leftCenterMenu = html.getByClass(document, this.leftCenterMenuClassName);
         this.threadPaletteMenu = new ThreadPaletteMenu(leftCenterMenu);
 
         const topRightMenu = html.getByClass(document, this.topRightMenuClassName);
-        this.undoMenu = new UndoMenu(topRightMenu);
-        this.splitViewMenu = new SplitViewMenu(topRightMenu);
+        this.shareMenu = new ShareMenu(topRightMenu);
 
         const bottomRightMenu = html.getByClass(document, this.bottomRightMenuClassName);
-        this.zoomMenu = new ZoomMenu(bottomRightMenu);
-        this.feedbackMenu = new FeedbackMenu(bottomRightMenu);
+        this.undoMenu = new UndoMenu(bottomRightMenu);
+        this.splitViewMenu = new SplitViewMenu(bottomRightMenu);
 
         const bottomLeftMenu = html.getByClass(document, this.bottomLeftMenuClassName);
-        this.watchMenu = new WatchMenu(bottomLeftMenu);
+        this.zoomMenu = new ZoomMenu(bottomLeftMenu);
+
+        const bottomCenterMenu = html.getByClass(document, this.bottomCenterMenuClassName);
+        this.watchMenu = new WatchMenu(bottomCenterMenu);
 
         const backSide = html.getByClass(document, this.backSideClassName);
         const backSideTopRightMenu = html.getByClass(backSide, this.topRightMenuClassName);
@@ -80,12 +87,20 @@ export class Menus extends Base implements IMenus {
         this.playerSplitMenu = new PlayerSplitMenu(player);
     }
 
-    public get home(): IHomeMenu {
-        return this.homeMenu;
+    public get patterns(): IPatternsMenu {
+        return this.patternsMenu;
     }
 
-    public get user(): IUserMenu {
-        return this.userMenu;
+    public get account(): IAccountMenu {
+        return this.accountMenu;
+    }
+
+    public get patternName(): IPatternNameMenu {
+        return this.patternNameMenu;
+    }
+
+    public get share(): IShareMenu {
+        return this.shareMenu;
     }
 
     public get undo(): IUndoMenu {
@@ -108,10 +123,6 @@ export class Menus extends Base implements IMenus {
         return this.closeMenu;
     }
 
-    public get feedback(): IFeedbackMenu {
-        return this.feedbackMenu;
-    }
-
     public get watch(): IWatchMenu {
         return this.watchMenu;
     }
@@ -131,14 +142,15 @@ export class Menus extends Base implements IMenus {
     public override dispose(): void {
         super.ensureAlive();
 
-        this.home.dispose();
-        this.user.dispose();
+        this.patterns.dispose();
+        this.account.dispose();
+        this.share.dispose();
+        this.patternName.dispose();
         this.undo.dispose();
         this.zoom.dispose();
         this.threadPalette.dispose();
         this.splitView.dispose();
         this.close.dispose();
-        this.feedback.dispose();
         this.watch.dispose();
         this.closePlayer.dispose();
         this.playback.dispose();

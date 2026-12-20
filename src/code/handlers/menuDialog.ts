@@ -30,28 +30,28 @@ export class MenuDialogHandler extends Base implements IMenuDialogHandler {
         this.menu.threadPalette.change(event.thread);
     }
 
-    private handleOpenHome(): void {
+    private handleOpenPatterns(): void {
         super.ensureAlive();
 
-        this.dialogs.home.show();
+        this.dialogs.patterns.show();
     }
 
-    private handleOpenUser(): void {
+    private handleOpenAccount(): void {
         super.ensureAlive();
 
-        this.dialogs.user.show();
+        this.dialogs.account.show();
+    }
+
+    private handleOpenShare(): void {
+        super.ensureAlive();
+
+        this.dialogs.share.show();
     }
 
     private handleOpenThreadPicker(): void {
         super.ensureAlive();
 
         this.dialogs.threadPicker.show();
-    }
-
-    private handleFeedback(): void {
-        super.ensureAlive();
-
-        this.dialogs.feedback.show();
     }
 
     private subscribeDialog(): void {
@@ -61,16 +61,16 @@ export class MenuDialogHandler extends Base implements IMenuDialogHandler {
 
     private subscribeMenu(): void {
 
-        const openHomeUn = this.menu.home.onOpenHome(this.handleOpenHome.bind(this));
-        super.registerUn(openHomeUn);
+        const openPatternsUn = this.menu.patterns.onOpenPatterns(this.handleOpenPatterns.bind(this));
+        super.registerUn(openPatternsUn);
 
-        const openUserUn = this.menu.user.onOpenUser(this.handleOpenUser.bind(this));
-        super.registerUn(openUserUn);
+        const openAccountUn = this.menu.account.onOpenAccount(this.handleOpenAccount.bind(this));
+        super.registerUn(openAccountUn);
+
+        const openShareUn = this.menu.share.onOpenShare(this.handleOpenShare.bind(this));
+        super.registerUn(openShareUn);
 
         const openThreadPickerUn = this.menu.threadPalette.onOpenThreadPicker(this.handleOpenThreadPicker.bind(this));
         super.registerUn(openThreadPickerUn);
-
-        const feedbackUn = this.menu.feedback.onFeedback(this.handleFeedback.bind(this));
-        super.registerUn(feedbackUn);
     }
 }

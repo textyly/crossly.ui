@@ -2,6 +2,8 @@
 
 `index.html` is the page, `styles/` and `icons/` dress it, and `code/` is the TypeScript that becomes the one script of the page. [`../scripts/bundle.js`](../scripts/bundle.js) bundles it from `code/main.ts`, which only starts `code/startup.ts`.
 
+The YouTube and Facebook logos in `icons/` belong to their owners and come from their brand pages. The license of this repository does not cover them.
+
 ## How a click travels
 
 ```

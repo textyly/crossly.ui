@@ -123,6 +123,15 @@ describe('pattern store', () => {
         noNames.forEach((name) => expect(() => new PatternStore(repository, session, { name, drawing })).to.throw(/name/));
     });
 
+    it('says the name it saves under', () => {
+        const { store } = createStore();
+
+        const before = store.name;
+        store.rename('Rose');
+
+        expect([before, store.name]).to.deep.equal([defaultName, 'Rose']);
+    });
+
     it('refuses a missing or blank name and keeps the one it has', async () => {
         const { client, store } = createStore();
 
