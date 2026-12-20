@@ -7,4 +7,5 @@ export interface IPatternStore extends IDisposable {
     change(drawing: CrosslyCanvasPattern): void;
     rename(name: string): void;
     save(): Promise<void>;
+    flush(): Promise<void>;
 }

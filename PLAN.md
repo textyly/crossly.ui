@@ -47,8 +47,10 @@ Done when a reload brings the drawing back.
 
 ### 3. Google sign-in
 
-- [ ] Signing in and out.
-- [ ] Asking before switching to an existing account (`?signIn=confirm`), and saying when a sign-in fails (`?signIn=failed`).
+- [x] Signing in and out. The drawing is saved before the page is left.
+- [x] Asking before switching to an existing account (`?signIn=confirm`), and saying when a sign-in fails (`?signIn=failed`).
+- [ ] The sign-in button as Google publishes it, with its logo.
+- [ ] A page saying what is kept about a person, since the Auth service keeps the email address.
 - [ ] When a visit finds no session but this browser has signed in before (cookies cleared, a year away, an expired session), offering "Sign in to see your patterns" before the person starts drawing. The browser keeps one flag in its local storage for this, with nothing secret in it.
 
 Done when a person signs in and keeps their patterns.

@@ -199,6 +199,21 @@ describe('pattern store', () => {
         expect(client.requests.map((request) => request.kind)).to.deep.equal(['create', 'replace']);
     });
 
+    it('waits for a running save, then saves what changed during it, before it is done', async () => {
+        const { client, store } = createStore();
+        let release!: () => void;
+        client.hold = new Promise<void>((resolve) => (release = resolve));
+
+        store.change(oneSegment());
+        const saving = store.save();
+        store.change(twoSegments());
+        const flushing = store.flush();
+        release();
+        await Promise.all([saving, flushing]);
+
+        expect(client.requests.map((request) => request.kind)).to.deep.equal(['create', 'replace']);
+    });
+
     it('tries again after a failed save', async () => {
         const { client, store } = createStore();
         client.failure = new Error('offline');

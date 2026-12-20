@@ -10,6 +10,7 @@ export class PatternNameMenu extends Base implements IPatternNameMenu {
     private readonly input: HTMLInputElement;
     private readonly blurListener: () => void;
     private readonly keyListener: (event: KeyboardEvent) => void;
+    private readonly beforeInputListener: (event: InputEvent) => void;
     private name: string;
 
     constructor(container: Element) {
@@ -19,6 +20,7 @@ export class PatternNameMenu extends Base implements IPatternNameMenu {
         this.input = html.getById<HTMLInputElement>(container, "pattern-name");
         this.blurListener = this.handleBlur.bind(this);
         this.keyListener = this.handleKeyDown.bind(this);
+        this.beforeInputListener = this.handleBeforeInput.bind(this);
         this.name = "";
 
         this.subscribe();
@@ -53,6 +55,12 @@ export class PatternNameMenu extends Base implements IPatternNameMenu {
         }
     }
 
+    private handleBeforeInput(event: InputEvent): void {
+        if (event.inputType === "historyUndo" || event.inputType === "historyRedo") {
+            event.preventDefault();
+        }
+    }
+
     private handleBlur(): void {
         const name = this.input.value.trim();
 
@@ -70,10 +78,12 @@ export class PatternNameMenu extends Base implements IPatternNameMenu {
     private subscribe(): void {
         this.input.addEventListener("blur", this.blurListener);
         this.input.addEventListener("keydown", this.keyListener);
+        this.input.addEventListener("beforeinput", this.beforeInputListener);
     }
 
     private unsubscribe(): void {
         this.input.removeEventListener("blur", this.blurListener);
         this.input.removeEventListener("keydown", this.keyListener);
+        this.input.removeEventListener("beforeinput", this.beforeInputListener);
     }
 }

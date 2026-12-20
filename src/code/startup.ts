@@ -13,6 +13,7 @@ import { ConfigFactory } from "./config/factory.js";
 import { StoresFactory } from "./stores/factory.js";
 import { LoadingOverlay } from "./loading/overlay.js";
 import { BackendFactory } from "./backend/factory.js";
+import { AccountHandler } from "./handlers/account.js";
 import { AutoSaveHandler } from "./handlers/autoSave.js";
 import { ICrosslyCanvasFacade } from "./canvas/types.js";
 import { IPatternStore } from "./stores/pattern/types.js";
@@ -44,6 +45,7 @@ export class Startup extends Base {
     private menuPatternStoreHandler?: IHandler;
     private canvasPatternStoreHandler?: IHandler;
     private autoSaveHandler?: IHandler;
+    private accountHandler?: IHandler;
 
     constructor() {
         super(Startup.name);
@@ -62,7 +64,7 @@ export class Startup extends Base {
 
         try {
             const canvas = this.createCanvas();
-            const menus = this.createUserInterface(canvas);
+            const { menus, dialogs } = this.createUserInterface(canvas);
 
             const backendFactory = new BackendFactory();
             const backend = backendFactory.create(window, this.config.http);
@@ -74,7 +76,8 @@ export class Startup extends Base {
             const latest = await this.getLatest(session, patterns, empty);
 
             this.open(canvas, latest);
-            this.keepSaved(canvas, menus, session, patterns, latest);
+            const store = this.keepSaved(canvas, menus, session, patterns, latest);
+            this.connectAccount(dialogs, session, store);
         } finally {
             loading.hide();
         }
@@ -83,6 +86,7 @@ export class Startup extends Base {
     public override dispose(): void {
         super.ensureAlive();
 
+        this.accountHandler?.dispose();
         this.autoSaveHandler?.dispose();
         this.canvasPatternStoreHandler?.dispose();
         this.menuPatternStoreHandler?.dispose();
@@ -108,7 +112,7 @@ export class Startup extends Base {
         return canvas;
     }
 
-    private createUserInterface(canvas: ICrosslyCanvasFacade): IMenus {
+    private createUserInterface(canvas: ICrosslyCanvasFacade): { menus: IMenus; dialogs: IDialogs } {
         const menus = new Menus(document);
         this.menus = menus;
         this.menuCanvasHandler = new MenuCanvasHandler(menus, canvas);
@@ -126,7 +130,7 @@ export class Startup extends Base {
         this.menuPlayerHandler = new MenuPlayerHandler(menus, player);
         this.menuPlayerHandler.startListening();
 
-        return menus;
+        return { menus, dialogs };
     }
 
     private createEmptyPattern(canvas: ICrosslyCanvasFacade): OpenedPattern {
@@ -177,7 +181,7 @@ export class Startup extends Base {
         menus: IMenus,
         session: ISessionStore,
         patterns: IPatternsRepository,
-        opened: OpenedPattern): void {
+        opened: OpenedPattern): IPatternStore {
 
         const store = this.storesFactory.createPattern(patterns, session, opened);
         this.store = store;
@@ -187,6 +191,13 @@ export class Startup extends Base {
         this.menuPatternStoreHandler.startListening();
         this.autoSaveHandler = new AutoSaveHandler(store, this.config.pattern);
         this.autoSaveHandler.startListening();
+
+        return store;
+    }
+
+    private connectAccount(dialogs: IDialogs, session: ISessionStore, store: IPatternStore): void {
+        this.accountHandler = new AccountHandler(dialogs.account, session, store, window.location);
+        this.accountHandler.startListening();
     }
 
     private async giveUpAfter<TResult>(timeoutMs: number, task: Promise<TResult>): Promise<TResult> {
