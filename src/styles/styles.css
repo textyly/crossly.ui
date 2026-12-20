@@ -286,6 +286,12 @@ body {
   border-color: #707070;
 }
 
+/* Smaller, to weigh the same as the logos beside it */
+#open-share img {
+  width: 1.35em;
+  height: 1.35em;
+}
+
 /* The files are the white logos, shown here in black */
 .brand-link img {
   filter: brightness(0);
