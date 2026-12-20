@@ -19,7 +19,13 @@ describe('pattern name box', () => {
         const leave = (value: string) => { input.value = value; input.blur(); };
         const press = (value: string, key: string) => { input.value = value; listeners.get('keydown')?.({ key }); };
 
-        return { input, names, leave, press };
+        const undo = (inputType: string) => {
+            let cancelled = false;
+            listeners.get('beforeinput')?.({ inputType, preventDefault: () => (cancelled = true) });
+            return cancelled;
+        };
+
+        return { input, names, leave, press, undo };
     }
 
     it('gives the new name once, without the spaces around it', () => {
@@ -30,6 +36,12 @@ describe('pattern name box', () => {
 
         expect(names).to.deep.equal(['Rose']);
         expect(input.value).to.equal('Rose');
+    });
+
+    it('refuses the undo and redo of the browser, which belong to the drawing', () => {
+        const { undo } = createMenu();
+
+        expect([undo('historyUndo'), undo('historyRedo'), undo('insertText')]).to.deep.equal([true, true, false]);
     });
 
     it('keeps the old name when the box is left empty', () => {

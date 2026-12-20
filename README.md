@@ -8,7 +8,7 @@ It runs in the browser, in plain TypeScript with no framework. The browser downl
 
 ## What works today
 
-The grid: drawing with the needle, thread colours, zoom, moving the fabric, undo and redo, and the front and back views side by side. Watch plays the drawing being stitched from a blank fabric and follows the needle, with pause, single steps, a choice of speed and both sides. A drawing is saved to the Patterns service while you work, and the latest one opens again when you come back, under a name you can change. Choosing another saved pattern, signing in and sharing are not connected yet: [`PLAN.md`](PLAN.md) lists the steps.
+The grid: drawing with the needle, thread colours, zoom, moving the fabric, undo and redo, and the front and back views side by side. Watch plays the drawing being stitched from a blank fabric and follows the needle, with pause, single steps, a choice of speed and both sides. A drawing is saved to the Patterns service while you work, and the latest one opens again when you come back, under a name you can change. You can sign in with Google to keep your patterns under your account. Choosing another saved pattern and sharing are not connected yet: [`PLAN.md`](PLAN.md) lists the steps.
 
 ## Build it first
 
@@ -34,6 +34,18 @@ Open `http://localhost:5000`. To debug, keep `npm start` running, choose **debug
 
 To stop everything that `npm start` started, run `npm stop`: it ends the watcher and stops the stack, and your data stays. To delete the stack with its data, run `docker compose down -v`. To start only the stack, run `npm run services`.
 
+## Sign in locally
+
+Without this the editor works as for a guest, and the sign-in button leads to an error from the Auth service.
+
+1. In the [Google Cloud Console](https://console.cloud.google.com/auth/clients), create an OAuth client of the type **Web application** with `http://localhost:5000/api/v1/auth/callback/google` as its authorised redirect URI. A new address can take a while to start working.
+2. While the Google app is in testing, add your address under **Audience** as a test user.
+3. Copy [`.env.example`](.env.example) to `.env` and fill in the client ID and the secret. Git and the image build ignore `.env`.
+4. Run `npm start`. If the stack is already running, `npm run services` hands it the new values.
+5. Open `http://localhost:5000`, in a normal browser and under that name, not `127.0.0.1`. Choose **Account**, then **Sign in with Google**.
+
+Worth trying: a first sign-in keeps what you drew as a guest, signing out leaves an empty grid, and signing in again after drawing as a guest asks whether to switch to the account. `docker compose down -v` deletes the local accounts and patterns.
+
 ## Test it
 
 ```
@@ -57,6 +69,7 @@ The editor has no settings to supply. It calls the services at relative addresse
 | `docker/` | the web server of the image (`nginx.conf`) and the gateway of the local stack (`gateway.conf`) |
 | `scripts/` | the bundle, the copy of the static files and the file watcher |
 | `compose.yaml` | the local stack that `npm start` runs |
+| `.env.example` | the values of `.env`, which only local sign-in needs |
 
 To change something, read [CONTRIBUTING.md](CONTRIBUTING.md).
 

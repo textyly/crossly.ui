@@ -12,7 +12,7 @@ export class PatternStore extends Base implements IPatternStore {
     private pattern: CrosslyCanvasPattern;
 
     private patternChanged: boolean;
-    private savingInProgress: boolean;
+    private saving?: Promise<void>;
 
     public constructor(
         private readonly repository: IPatternsRepository,
@@ -27,7 +27,6 @@ export class PatternStore extends Base implements IPatternStore {
         this.pattern = opened.drawing;
 
         this.patternChanged = false;
-        this.savingInProgress = false;
     }
 
     public get name(): string {
@@ -50,20 +49,22 @@ export class PatternStore extends Base implements IPatternStore {
         this.patternChanged = true;
     }
 
-    public async save(): Promise<void> {
+    public save(): Promise<void> {
         super.ensureAlive();
 
-        if (this.savingInProgress) {
-            return;
+        if (this.saving) {
+            return Promise.resolve();
         }
 
-        this.savingInProgress = true;
+        this.saving = this.saveCore().finally(() => (this.saving = undefined));
+        return this.saving;
+    }
 
-        try {
-            await this.saveCore();
-        } finally {
-            this.savingInProgress = false;
-        }
+    public async flush(): Promise<void> {
+        super.ensureAlive();
+
+        await this.saving?.catch(() => undefined);
+        await this.save();
     }
 
     private async saveCore(): Promise<void> {

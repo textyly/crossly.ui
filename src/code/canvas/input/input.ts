@@ -153,8 +153,10 @@ export class InputCanvas extends InputCanvasBase {
             const keyY = "KeyY";
 
             if (event.code == keyZ) {
+                event.preventDefault();
                 this.invokeUndo();
             } else if (event.code == keyY) {
+                event.preventDefault();
                 this.invokeRedo();
             }
         }
