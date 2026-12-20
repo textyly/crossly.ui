@@ -28,6 +28,8 @@ export class InputCanvas extends InputCanvasBase {
     private readonly pointerDownHandler: PointerEventHandler;
     private readonly pointerMoveHandler: PointerEventHandler;
     private readonly keyDownHandler: KeyDownEventHandler;
+    private readonly visibilityChangeHandler: VoidFunction;
+    private readonly contextRestoredHandler: VoidFunction;
 
     private isPointerDown: boolean;
     private readonly resizeObserver: ResizeObserver;
@@ -52,6 +54,8 @@ export class InputCanvas extends InputCanvasBase {
         this.pointerDownHandler = this.handlePointerDown.bind(this);
         this.pointerMoveHandler = this.handlePointerMove.bind(this);
         this.keyDownHandler = this.handleKeyDown.bind(this);
+        this.visibilityChangeHandler = this.handleVisibilityChange.bind(this);
+        this.contextRestoredHandler = this.handleContextRestored.bind(this);
 
         this.isPointerDown = false;
         this.resizeObserver = new ResizeObserver(this.handleBoundsChange.bind(this));
@@ -162,6 +166,20 @@ export class InputCanvas extends InputCanvasBase {
         }
     }
 
+    private handleVisibilityChange(): void {
+        super.ensureAlive();
+
+        if (this.inputHtmlElement.ownerDocument.visibilityState === "visible") {
+            this.invokeRepaint();
+        }
+    }
+
+    private handleContextRestored(): void {
+        super.ensureAlive();
+
+        this.invokeRepaint();
+    }
+
     private handleBoundsChange(event: ResizeObserverEntry[]): void {
         super.ensureAlive();
 
@@ -229,6 +247,10 @@ export class InputCanvas extends InputCanvasBase {
 
         this.resizeObserver.observe(this.inputHtmlElement);
 
+        const page = this.inputHtmlElement.ownerDocument;
+        page.addEventListener(CanvasEventType.VisibilityChange, this.visibilityChangeHandler);
+        page.addEventListener(CanvasEventType.ContextRestored, this.contextRestoredHandler, true);
+
         const touchZoomInUn = this.touchInput.onZoomIn(this.handleZoomIn.bind(this));
         super.registerUn(touchZoomInUn);
 
@@ -256,5 +278,9 @@ export class InputCanvas extends InputCanvasBase {
         this.inputHtmlElement.removeEventListener(CanvasEventType.KeyDown, this.keyDownHandler);
 
         this.resizeObserver.unobserve(this.inputHtmlElement);
+
+        const page = this.inputHtmlElement.ownerDocument;
+        page.removeEventListener(CanvasEventType.VisibilityChange, this.visibilityChangeHandler);
+        page.removeEventListener(CanvasEventType.ContextRestored, this.contextRestoredHandler, true);
     }
 }

@@ -17,6 +17,8 @@ export interface IInputCanvas extends ICanvas {
 
     onUndo(listener: VoidListener): VoidUnsubscribe;
     onRedo(listener: VoidListener): VoidUnsubscribe;
+
+    onRepaint(listener: VoidListener): VoidUnsubscribe;
 }
 
 export interface ITouchInput extends ICanvas {
@@ -57,7 +59,10 @@ export enum CanvasEventType {
     TouchStart = "touchstart",
     TouchEnd = "touchend",
     TouchMove = "touchmove",
-    TouchCancel = "touchcancel"
+    TouchCancel = "touchcancel",
+
+    VisibilityChange = "visibilitychange",
+    ContextRestored = "contextrestored"
 }
 
 export type Position = { x: number, y: number };

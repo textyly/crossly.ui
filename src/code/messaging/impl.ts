@@ -10,6 +10,7 @@ import {
     IMessaging6,
     IMessaging7,
     IMessaging8,
+    IMessaging9,
     IVoidMessaging,
 } from "./types.js";
 
@@ -164,5 +165,22 @@ export class Messaging8<Data1, Data2, Data3, Data4, Data5, Data6, Data7, Data8> 
 
     public sendToChannel8(data: Data8): void {
         super.send(this.channel8, data);
+    }
+}
+
+export class Messaging9<Data1, Data2, Data3, Data4, Data5, Data6, Data7, Data8, Data9> extends Messaging8<Data1, Data2, Data3, Data4, Data5, Data6, Data7, Data8> implements IMessaging9<Data1, Data2, Data3, Data4, Data5, Data6, Data7, Data8, Data9> {
+    private readonly channel9 = Channels.Channel9;
+
+    constructor() {
+        super();
+        super.create(this.channel9);
+    }
+
+    public listenOnChannel9(listener: Listener<Data9>): VoidUnsubscribe {
+        return super.on(this.channel9, listener);
+    }
+
+    public sendToChannel9(data: Data9): void {
+        super.send(this.channel9, data);
     }
 }

@@ -1,6 +1,6 @@
 import { CanvasBase } from "../base.js";
-import { Messaging8 } from "../../messaging/impl.js";
-import { IMessaging8 } from "../../messaging/types.js";
+import { Messaging9 } from "../../messaging/impl.js";
+import { IMessaging9 } from "../../messaging/types.js";
 import { VoidEvent, VoidListener, VoidUnsubscribe } from "../../types.js";
 import {
     MoveEvent,
@@ -22,11 +22,15 @@ import {
 
 
 export abstract class InputCanvasBase extends CanvasBase implements IInputCanvas {
-    private readonly messaging: IMessaging8<ZoomInEvent, ZoomOutEvent, PointerMoveEvent, PointerUpEvent, MoveStartEvent, MoveEvent, MoveStopEvent, VoidEvent>;
+    private readonly messaging: IMessaging9<ZoomInEvent, ZoomOutEvent, PointerMoveEvent, PointerUpEvent, MoveStartEvent, MoveEvent, MoveStopEvent, VoidEvent, VoidEvent>;
 
     constructor(className: string) {
         super(className);
-        this.messaging = new Messaging8();
+        this.messaging = new Messaging9();
+    }
+
+    public onRepaint(listener: VoidListener): VoidUnsubscribe {
+        return this.messaging.listenOnChannel9(listener);
     }
 
     public onUndo(listener: VoidListener): VoidUnsubscribe {
@@ -69,6 +73,10 @@ export abstract class InputCanvasBase extends CanvasBase implements IInputCanvas
         super.ensureAlive();
         this.messaging.dispose();
         super.dispose();
+    }
+
+    protected invokeRepaint(): void {
+        this.messaging.sendToChannel9({});
     }
 
     protected invokeUndo(): void {

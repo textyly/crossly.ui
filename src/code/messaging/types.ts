@@ -54,6 +54,11 @@ export interface IMessaging8<Data1, Data2, Data3, Data4, Data5, Data6, Data7, Da
     sendToChannel8(data: Data8): void;
 }
 
+export interface IMessaging9<Data1, Data2, Data3, Data4, Data5, Data6, Data7, Data8, Data9> extends IMessaging8<Data1, Data2, Data3, Data4, Data5, Data6, Data7, Data8> {
+    listenOnChannel9(listener: Listener<Data9>): VoidUnsubscribe;
+    sendToChannel9(data: Data9): void;
+}
+
 export enum Channels {
     Channel0 = "channel0",
     Channel1 = "channel1",
@@ -64,6 +69,7 @@ export enum Channels {
     Channel6 = "channel6",
     Channel7 = "channel7",
     Channel8 = "channel8",
+    Channel9 = "channel9",
 }
 
 export type ChannelListener = Listener<ChannelData>;
