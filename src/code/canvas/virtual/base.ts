@@ -173,6 +173,12 @@ export abstract class VirtualCanvasBase extends VirtualCanvasDimensions implemen
         }
     }
 
+    private handleRepaint(): void {
+        super.ensureAlive();
+
+        this.draw();
+    }
+
     private invokeRedraw(): void {
         this.virtualMessaging.sendToChannel0();
     }
@@ -215,5 +221,8 @@ export abstract class VirtualCanvasBase extends VirtualCanvasDimensions implemen
 
         const moveStopUn = this.inputCanvas.onMoveStop(this.handleMoveStop.bind(this));
         super.registerUn(moveStopUn);
+
+        const repaintUn = this.inputCanvas.onRepaint(this.handleRepaint.bind(this));
+        super.registerUn(repaintUn);
     }
 }

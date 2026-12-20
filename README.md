@@ -10,6 +10,10 @@ It runs in the browser, in plain TypeScript with no framework. The browser downl
 
 The grid: drawing with the needle, thread colours, zoom, moving the fabric, undo and redo, and the front and back views side by side. Watch plays the drawing being stitched from a blank fabric and follows the needle, with pause, single steps, a choice of speed and both sides. A drawing is saved to the Patterns service while you work, and the latest one opens again when you come back, under a name you can change. You can sign in with Google to keep your patterns under your account. Choosing another saved pattern and sharing are not connected yet: [`PLAN.md`](PLAN.md) lists the steps.
 
+## Known bugs
+
+- **On a phone the pattern name stays wide after renaming.** Touching the grid does not take the focus from the name box, so it does not shrink as it does with a mouse. The likely causes are that the grid prevents the default action of touch events ([`touch.ts`](src/code/canvas/input/touch/touch.ts)), and that a touch screen keeps `:hover` on the last thing tapped, which also widens the box ([`styles.css`](src/styles/styles.css)). Drawing, moving and zooming by touch depend on the first, so check them on a real phone after a fix.
+
 ## Build it first
 
 After cloning, open this folder itself in VS Code (not a folder above it) and press **Ctrl+Shift+B** and choose `build:tests`. In a terminal it is:

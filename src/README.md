@@ -8,7 +8,7 @@ The YouTube and Facebook logos in `icons/` belong to their owners and come from 
 
 ```
 startup.ts              creates the pieces, connects them and opens the latest pattern
-canvas/input/           turns pointer, wheel and touch events into positions; the player's only moves the fabric
+canvas/input/           turns pointer, wheel and touch events into positions, and says when to paint again; the player's only moves the fabric
 canvas/virtual/         holds the geometry and the state: which dot, which stitch, how far zoomed
 canvas/drawing/         renders what the virtual canvases tell it: raster for fabric and stitches, SVG for the cue
 canvas/crossly/         ties the layers into one canvas and builds it from the page
@@ -26,6 +26,8 @@ A part of the page never calls a service. A handler passes its event to a store,
 A handler does nothing until `startListening()` is called, and stops when it is disposed.
 
 At the start the editor is blocked while the latest saved pattern is looked for, so that nothing is drawn which the pattern would then replace. It does not wait for ever: after the time set in `config/`, or after an error, it opens an empty pattern. Nothing is saved for an empty pattern until a stitch is drawn.
+
+A phone may throw away the picture of a canvas while it sleeps, and the grid then looks empty although the pattern is still there. So the input asks for the grid to be painted again when the page becomes visible or the browser restores a canvas. The browser does not pass the restore event up from a canvas, so it is caught on its way down.
 
 ## Where the rest is
 
