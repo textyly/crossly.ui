@@ -255,6 +255,7 @@ body {
 #player-progress {
   width: 10rem;
   accent-color: #5f5f5f;
+  cursor: pointer;
 }
 
 #player-speed {

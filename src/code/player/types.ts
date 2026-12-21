@@ -14,6 +14,7 @@ export interface IPlayer extends IDisposable {
     previous(): void;
     toggle(): void;
     next(): void;
+    jumpTo(progress: number): void;
 
     setSpeed(speed: number): void;
     toggleSplitView(): void;

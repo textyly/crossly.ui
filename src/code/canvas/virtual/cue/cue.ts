@@ -20,7 +20,6 @@ export abstract class CueCanvas extends CueCanvasBase {
     protected _pattern: Array<CueThreadPath>;
     protected _redoPattern: Array<ICueThreadPath> | undefined;
 
-    private readonly defaultThread: ThreadsConfig;
     private readonly minThreadWidth: number;
     private readonly threadWidthZoomStep: number;
 
@@ -35,7 +34,6 @@ export abstract class CueCanvas extends CueCanvasBase {
         this.validateConfig(config);
 
         const threadConfig = config.threads;
-        this.defaultThread = threadConfig;
 
         this._pattern = new Array<CueThreadPath>();
         this.createThread(threadConfig.color, threadConfig.width);
@@ -82,8 +80,6 @@ export abstract class CueCanvas extends CueCanvasBase {
     protected loadPattern(columns: number, rows: number, pattern: StitchPattern): void {
         this._columns = columns;
         this._rows = rows;
-        this._pattern = new Array<CueThreadPath>;
-        this._redoPattern = undefined;
         let lastDotIdx: DotIndex | undefined = undefined;
 
         pattern.forEach((threadPath) => {
@@ -100,11 +96,6 @@ export abstract class CueCanvas extends CueCanvasBase {
                 lastDotIdx = { dotX: indexX, dotY: indexY };
             }
         });
-
-        if (this._pattern.length === 0) {
-            const { name, color, width } = this.defaultThread;
-            this.useNewThread(name, color, width);
-        }
 
         this.clickedDotIdx = lastDotIdx;
     }

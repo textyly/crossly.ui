@@ -79,6 +79,7 @@ export interface IPlaybackMenu extends IDisposable {
     onToggle(listener: VoidListener): VoidUnsubscribe;
     onNext(listener: VoidListener): VoidUnsubscribe;
     onChangeSpeed(listener: ChangeSpeedListener): VoidUnsubscribe;
+    onJump(listener: JumpListener): VoidUnsubscribe;
 
     show(progress: number, isPlaying: boolean): void;
 }
@@ -89,6 +90,9 @@ export interface IPlayerSplitMenu extends IDisposable {
 
 export type ChangeSpeedEvent = { speed: number };
 export type ChangeSpeedListener = Listener<ChangeSpeedEvent>;
+
+export type JumpEvent = { progress: number };
+export type JumpListener = Listener<JumpEvent>;
 
 export type Thread = { name: string, color: string, width: number };
 export type ChangeThreadEvent = { thread: Thread };

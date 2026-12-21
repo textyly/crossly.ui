@@ -1,10 +1,9 @@
-import { AnimationChangeEvent, AnimationChangeListener, IAnimation } from "./types.js";
+import { AnimationChangeEvent, AnimationChangeListener, AnimationPosition, IAnimation } from "./types.js";
 import { VoidUnsubscribe } from "../types.js";
 import { Messaging1 } from "../messaging/impl.js";
 import { IMessaging1 } from "../messaging/types.js";
 import assert from "../asserts/assert.js";
 import { IStitchThreadPath } from "../canvas/utilities/arrays/types.js";
-import { StitchThreadPath } from "../canvas/utilities/arrays/thread/stitch.js";
 import { CrosslyCanvasPattern, ICrosslyCanvasFacade, StitchPattern } from "../canvas/types.js";
 
 export class CrosslyCanvasAnimation implements IAnimation {
@@ -17,12 +16,13 @@ export class CrosslyCanvasAnimation implements IAnimation {
     private dotIdx!: number;
     private timerId?: ReturnType<typeof setInterval>;
 
-    constructor(crosslyCanvas: ICrosslyCanvasFacade, pattern: CrosslyCanvasPattern, revealMarginPx: number) {
+    constructor(crosslyCanvas: ICrosslyCanvasFacade, pattern: CrosslyCanvasPattern, revealMarginPx: number, position: AnimationPosition) {
         this.pattern = pattern;
         this.crosslyCanvas = crosslyCanvas;
         this.revealMarginPx = revealMarginPx;
         this.messaging = new Messaging1();
-        this.addFirstThread(this.pattern.stitch);
+        this.threadPathIdx = position.threadPathIdx;
+        this.dotIdx = position.dotIdx;
     }
 
     public get progress(): number {
@@ -51,15 +51,6 @@ export class CrosslyCanvasAnimation implements IAnimation {
 
             this.crosslyCanvas.reveal(dotIdx, this.revealMarginPx);
         }
-    }
-
-    public jumpTo(percent: number): void {
-        assert.greaterThanZero(percent, "percent");
-        assert.that(percent <= 100, "percent must be less than or equal to 100.");
-        this.assertValidState();
-
-        this.stopAnimating();
-        this.jumpToCore(percent);
     }
 
     public manualNext(): void {
@@ -104,53 +95,6 @@ export class CrosslyCanvasAnimation implements IAnimation {
             this.timerId = undefined;
             this.invokeChange();
         }
-    }
-
-    private jumpToCore(percent: number): void {
-        const stitchPattern = this.pattern.stitch;
-        const patternLength = this.calculatePatternLength(stitchPattern);
-        const lastDot = this.calculatePercentage(percent, patternLength);
-
-        const partialStitchPattern = new Array<IStitchThreadPath>();
-
-        let index = 0;
-        this.dotIdx = 0;
-        this.threadPathIdx = 0;
-
-        for (let threadPathIdx = 0; threadPathIdx < stitchPattern.length; threadPathIdx++) {
-
-            if (index > lastDot) {
-                break;
-            }
-
-            const threadPath = stitchPattern[threadPathIdx];
-            const newThreadPath = new StitchThreadPath(threadPath.name, threadPath.color, threadPath.width);
-            partialStitchPattern.push(newThreadPath);
-            index += 1;
-
-            const indexesX = threadPath.indexesX;
-            const indexesY = threadPath.indexesY;
-
-            for (let dotIdx = 0; dotIdx < threadPath.length; dotIdx++) {
-
-                if (index > lastDot) {
-                    break;
-                }
-
-                const indexX = indexesX[dotIdx];
-                const indexY = indexesY[dotIdx];
-
-                newThreadPath.pushDotIndex(indexX, indexY);
-                index += 1;
-            }
-        }
-
-        const partialCanvasPattern = { fabric: this.pattern.fabric, stitch: partialStitchPattern };
-        this.crosslyCanvas.load(partialCanvasPattern);
-        this.crosslyCanvas.draw();
-
-        this.threadPathIdx = partialStitchPattern.length - 1;
-        this.dotIdx = partialStitchPattern[this.threadPathIdx].length - 1;
     }
 
     private manualNextCore(): boolean {
@@ -231,16 +175,6 @@ export class CrosslyCanvasAnimation implements IAnimation {
         clearInterval(timerId);
     }
 
-    private addFirstThread(stitchPattern: StitchPattern): void {
-        assert.greaterThanZero(stitchPattern.length, "stitch thread paths must be more than 0");
-
-        this.threadPathIdx = 0;
-        this.dotIdx = 0;
-
-        const firstThreadPath = stitchPattern[this.threadPathIdx];
-        this.crosslyCanvas.useThread(firstThreadPath.name, firstThreadPath.color, firstThreadPath.width);
-    }
-
     private crossNextHole(threadPath: IStitchThreadPath, dot: number): void {
         const dotIdx = {
             dotX: threadPath.indexesX[dot],
@@ -275,11 +209,6 @@ export class CrosslyCanvasAnimation implements IAnimation {
         });
 
         return length;
-    }
-
-    private calculatePercentage(percent: number, total: number): number {
-        const percentage = (percent / 100) * total;
-        return Math.floor(percentage);
     }
 
     private invokeChange(): void {

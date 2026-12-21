@@ -1,6 +1,6 @@
 import assert from "../../asserts/assert.js";
 import html from "../../utilities.ts/html.js";
-import { ICrosslyCanvasFacade } from "../types.js";
+import { CrosslyCanvasPattern, ICrosslyCanvasFacade } from "../types.js";
 import { CrosslyCanvasBuilder } from "./canvasBuilder.js";
 import { CrosslyCanvasConfig } from "../../config/types.js";
 
@@ -29,6 +29,11 @@ export class CrosslyCanvasFacadeBuilder {
 
     public withConfig(config: CrosslyCanvasConfig): CrosslyCanvasFacadeBuilder {
         this.config = config;
+        return this;
+    }
+
+    public withPattern(pattern: CrosslyCanvasPattern): CrosslyCanvasFacadeBuilder {
+        this.crosslyCanvasBuilder.withPattern(pattern);
         return this;
     }
 

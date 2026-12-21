@@ -25,19 +25,19 @@ describe('player', () => {
 
         player.open();
 
-        expect(parts.calls).to.deep.equal(['layer open', 'load', 'animation', 'center 60', 'draw', 'start']);
-        expect(parts.loaded[0].stitch).to.have.length(0);
+        expect(parts.calls).to.deep.equal(['layer open', 'canvas', 'animation', 'center 60', 'draw', 'start']);
+        expect(parts.loaded[0].stitch.map((path) => path.length)).to.deep.equal([0]);
         expect(parts.loaded[0].fabric).to.deep.equal(short.fabric);
     });
 
-    it('builds its canvas once', () => {
+    it('builds a new canvas every time it opens', () => {
         const { parts, player } = createPlayer();
 
         player.open();
         player.close();
         player.open();
 
-        expect(parts.canvasesBuilt).to.equal(1);
+        expect(parts.canvasesBuilt).to.equal(2);
     });
 
     it('never waits longer than the longest step', () => {
@@ -63,7 +63,7 @@ describe('player', () => {
         player.close();
         player.close();
 
-        expect(parts.calls.slice(-3)).to.deep.equal(['stop', 'layer close', 'layer close']);
+        expect(parts.calls.slice(-4)).to.deep.equal(['stop', 'dispose', 'layer close', 'layer close']);
     });
 
     it('pauses while playing and goes on while paused', () => {

@@ -15,7 +15,8 @@ export class CrosslyCanvasFacade extends CrosslyCanvas implements ICrosslyCanvas
         frontStitchRasterDrawing: IStitchRasterDrawingCanvas,
         backStitchRasterDrawing: IStitchRasterDrawingCanvas,
         frontCueVectorDrawing: IVectorDrawingCanvas,
-        backCueVectorDrawing: IVectorDrawingCanvas) {
+        backCueVectorDrawing: IVectorDrawingCanvas,
+        pattern: CrosslyCanvasPattern) {
 
         super(
             config,
@@ -27,6 +28,8 @@ export class CrosslyCanvasFacade extends CrosslyCanvas implements ICrosslyCanvas
             backStitchRasterDrawing,
             frontCueVectorDrawing,
             backCueVectorDrawing);
+
+        this.load(pattern);
     }
 
     public get config(): CrosslyCanvasConfig {
@@ -49,15 +52,6 @@ export class CrosslyCanvasFacade extends CrosslyCanvas implements ICrosslyCanvas
         this.fabricCanvasFacade.draw();
         this.stitchCanvasFacade.draw();
         this.cueCanvasFacade.draw();
-    }
-
-    public load(pattern: CrosslyCanvasPattern): void {
-        this.ensureAlive();
-
-        const newFabric = pattern.fabric;
-        this.fabricCanvasFacade.load(pattern.fabric);
-        this.stitchCanvasFacade.load(newFabric.columns, newFabric.rows, pattern.stitch);
-        this.cueCanvasFacade.load(newFabric.columns, newFabric.rows, pattern.stitch);
     }
 
     public clickDot(dotIdx: DotIndex): void {
@@ -145,6 +139,15 @@ export class CrosslyCanvasFacade extends CrosslyCanvas implements ICrosslyCanvas
         this.backSideViewVisibility === Visibility.Visible
             ? this.hideBackSideView()
             : this.showBackSideView();
+    }
+
+    private load(pattern: CrosslyCanvasPattern): void {
+        this.ensureAlive();
+
+        const newFabric = pattern.fabric;
+        this.fabricCanvasFacade.load(pattern.fabric);
+        this.stitchCanvasFacade.load(newFabric.columns, newFabric.rows, pattern.stitch);
+        this.cueCanvasFacade.load(newFabric.columns, newFabric.rows, pattern.stitch);
     }
 
     private centerOn(dotIdx: DotIndex): boolean {

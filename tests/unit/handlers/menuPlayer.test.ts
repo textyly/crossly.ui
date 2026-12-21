@@ -19,6 +19,7 @@ describe('menu and player handler', () => {
                 onToggle: button('toggle'),
                 onNext: button('next'),
                 onChangeSpeed: button('setSpeed'),
+                onJump: button('jump'),
                 show: (progress: number, isPlaying: boolean) => calls.push(`show ${progress} ${isPlaying}`),
             },
             playerSplit: { onToggleSplitView: button('toggleSplitView') },

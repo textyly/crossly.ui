@@ -83,9 +83,10 @@ export class FabricDrawingCanvas extends CanvasBase implements IFabricDrawingCan
             const bitmap = await this.rasterDrawing.createBitMap();
             assert.defined(bitmap, "bitmap");
 
-            this.clear();
-
-            this.rasterDrawing.drawBitMap(bitmap);
+            if (!this.disposed) {
+                this.clear();
+                this.rasterDrawing.drawBitMap(bitmap);
+            }
         }
     }
 
