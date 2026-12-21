@@ -64,7 +64,7 @@ Done when a person signs in and keeps their patterns.
 - [ ] The YouTube and Facebook buttons lead to the project's own channel and page, with the logos as their owners publish them.
 - [x] Watch: the drawing is stitched from a blank fabric on a screen over the editor, and the view follows the needle.
 - [x] Watch can be paused, restarted, stepped and sped up or slowed down, and shows its progress and both sides.
-- [ ] Dragging the progress bar in Watch.
+- [x] Dragging the progress bar in Watch.
 - [ ] Zooming in Watch, if people ask for it.
 
 Done when a pattern can be drawn and saved on a phone.

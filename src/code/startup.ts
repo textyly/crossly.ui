@@ -15,7 +15,7 @@ import { LoadingOverlay } from "./loading/overlay.js";
 import { BackendFactory } from "./backend/factory.js";
 import { AccountHandler } from "./handlers/account.js";
 import { AutoSaveHandler } from "./handlers/autoSave.js";
-import { ICrosslyCanvasFacade } from "./canvas/types.js";
+import { CrosslyCanvasPattern, ICrosslyCanvasFacade } from "./canvas/types.js";
 import { IPatternStore } from "./stores/pattern/types.js";
 import { ISessionStore } from "./stores/session/types.js";
 import { MenuCanvasHandler } from "./handlers/menuCanvas.js";
@@ -24,6 +24,7 @@ import { MenuPlayerHandler } from "./handlers/menuPlayer.js";
 import { CrosslyCanvasAnimationFactory } from "./animation/factory.js";
 import { MenuPatternStoreHandler } from "./handlers/menuPatternStore.js";
 import { CrosslyCanvasFacadeFactory } from "./canvas/crossly/factory.js";
+import { CrosslyCanvasDrawingFactory } from "./canvas/crossly/drawingFactory.js";
 import { CanvasPatternStoreHandler } from "./handlers/canvasPatternStore.js";
 import { IPatternsRepository, OpenedPattern, PersistedPattern } from "./repositories/patterns/types.js";
 
@@ -63,8 +64,9 @@ export class Startup extends Base {
         loading.show();
 
         try {
-            const canvas = this.createCanvas();
-            const { menus, dialogs } = this.createUserInterface(canvas);
+            const empty = this.createEmptyPattern();
+            const blank = this.createCanvas(empty.drawing);
+            const { menus, dialogs } = this.createUserInterface();
 
             const backendFactory = new BackendFactory();
             const backend = backendFactory.create(window, this.config.http);
@@ -72,10 +74,11 @@ export class Startup extends Base {
             this.session = session;
             const patterns = this.storesFactory.createPatternsRepository(backend);
 
-            const empty = this.createEmptyPattern(canvas);
             const latest = await this.getLatest(session, patterns, empty);
+            const canvas = latest === empty ? blank : this.replaceCanvas(latest.drawing);
 
-            this.open(canvas, latest);
+            this.connectCanvas(menus, canvas);
+            this.center(canvas, latest);
             const store = this.keepSaved(canvas, menus, session, patterns, latest);
             this.connectAccount(dialogs, session, store);
         } finally {
@@ -104,24 +107,34 @@ export class Startup extends Base {
         super.dispose();
     }
 
-    private createCanvas(): ICrosslyCanvasFacade {
-        const canvas = this.canvasFactory.create(this.editorElement, this.config.canvas);
+    private createCanvas(drawing: CrosslyCanvasPattern): ICrosslyCanvasFacade {
+        const canvas = this.canvasFactory.create(this.editorElement, this.config.canvas, drawing);
         canvas.draw();
         this.canvas = canvas;
 
         return canvas;
     }
 
-    private createUserInterface(canvas: ICrosslyCanvasFacade): { menus: IMenus; dialogs: IDialogs } {
+    private replaceCanvas(drawing: CrosslyCanvasPattern): ICrosslyCanvasFacade {
+        this.canvas?.dispose();
+        return this.createCanvas(drawing);
+    }
+
+    private createUserInterface(): { menus: IMenus; dialogs: IDialogs } {
         const menus = new Menus(document);
         this.menus = menus;
-        this.menuCanvasHandler = new MenuCanvasHandler(menus, canvas);
-        this.menuCanvasHandler.startListening();
 
         const dialogs = new Dialogs(document);
         this.dialogs = dialogs;
         this.menuDialogHandler = new MenuDialogHandler(menus, dialogs);
         this.menuDialogHandler.startListening();
+
+        return { menus, dialogs };
+    }
+
+    private connectCanvas(menus: IMenus, canvas: ICrosslyCanvasFacade): void {
+        this.menuCanvasHandler = new MenuCanvasHandler(menus, canvas);
+        this.menuCanvasHandler.startListening();
 
         const animationFactory = new CrosslyCanvasAnimationFactory();
         const playerLayer = new PlayerLayer(this.editorElement, document);
@@ -129,12 +142,12 @@ export class Startup extends Base {
         this.player = player;
         this.menuPlayerHandler = new MenuPlayerHandler(menus, player);
         this.menuPlayerHandler.startListening();
-
-        return { menus, dialogs };
     }
 
-    private createEmptyPattern(canvas: ICrosslyCanvasFacade): OpenedPattern {
-        return { name: this.config.pattern.defaultName, drawing: canvas.pattern };
+    private createEmptyPattern(): OpenedPattern {
+        const drawingFactory = new CrosslyCanvasDrawingFactory(this.config.canvas.fabric);
+        const drawing = drawingFactory.createEmpty();
+        return { name: this.config.pattern.defaultName, drawing };
     }
 
     private async getLatest(
@@ -170,8 +183,7 @@ export class Startup extends Base {
         return patterns.get(newest.id);
     }
 
-    private open(canvas: ICrosslyCanvasFacade, pattern: OpenedPattern): void {
-        canvas.load(pattern.drawing);
+    private center(canvas: ICrosslyCanvasFacade, pattern: OpenedPattern): void {
         canvas.centerDrawing(pattern.drawing.stitch);
         canvas.draw();
     }

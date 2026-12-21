@@ -1,6 +1,6 @@
 import { Base } from "../general/base.js";
 import { IMenuCanvasHandler } from "./types.js";
-import { ICrosslyCanvasFacade } from "../canvas/types.js";
+import { ICrosslyCanvasFacade, StitchPattern } from "../canvas/types.js";
 import { ChangeStitchPatternEvent } from "../canvas/virtual/types.js";
 import { ChangeThreadEvent, IMenus } from "../menu/menus/types.js";
 
@@ -18,6 +18,7 @@ export class MenuCanvasHandler extends Base implements IMenuCanvasHandler {
     public startListening(): void {
         super.ensureAlive();
         this.subscribe();
+        this.addColors(this.canvas.pattern.stitch);
     }
 
     private handleMenuUndo(): void {
@@ -66,7 +67,11 @@ export class MenuCanvasHandler extends Base implements IMenuCanvasHandler {
     private handleCanvasChangeStitchPattern(event: ChangeStitchPatternEvent): void {
         super.ensureAlive();
 
-        const colors = event.pattern
+        this.addColors(event.pattern);
+    }
+
+    private addColors(stitch: StitchPattern): void {
+        const colors = stitch
             .filter((threadPath) => threadPath.length > 0)
             .map((threadPath) => {
                 return {
