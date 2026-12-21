@@ -90,6 +90,28 @@ describe('player', () => {
         expect(parts.isPlaying).to.equal(true);
     });
 
+    it('jumps on a new canvas and takes the last steps again, so the needle is drawn', () => {
+        const { parts, player } = createPlayer();
+        player.open();
+        parts.calls.length = 0;
+
+        player.jumpTo(1);
+
+        expect(parts.calls).to.deep.equal(['stop', 'dispose', 'canvas', 'animation', 'center 60', 'draw', 'next', 'next']);
+        expect(parts.loaded[1].stitch.map((path) => path.length)).to.deep.equal([0]);
+    });
+
+    it('keeps the back open on the next canvas', () => {
+        const { parts, player } = createPlayer();
+        player.open();
+        player.toggleSplitView();
+        parts.calls.length = 0;
+
+        player.restart();
+
+        expect(parts.calls).to.include('split');
+    });
+
     it('passes a step back and a step forward to the animation', () => {
         const { parts, player } = createPlayer();
         player.open();

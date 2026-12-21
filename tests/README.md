@@ -10,10 +10,10 @@ One question decides where a test goes: does it need something running? No: it i
 | Unit | `unit/stores/` | the session store: what it asks, when it creates a guest, and how it reacts to a lost session. The pattern store: when it saves, what it sends, the name it sends it under, that an opened pattern is updated and not copied, that a running save is waited for, and what it does after a failure | nothing | `npm test` |
 | Unit | `unit/repositories/` | the patterns repository: what it lists, sends and gives back, and that it passes on nothing the rules refuse | nothing | `npm test` |
 | Unit | `unit/handlers/` | that a change of the canvas reaches the store, when the drawing is saved, that the buttons of the player reach it, that a new name reaches the store, and what the Account window shows and does | nothing | `npm test` |
-| Unit | `unit/canvas/` | how stitching, loading and undo behave, when the view moves to a point, the box around a drawing, and that the grid is painted again on return, with a fake input or a fake page | nothing | `npm test` |
+| Unit | `unit/canvas/` | how stitching, loading and undo behave, when the view moves to a point, the box around a drawing, that the grid is painted again on return, and what a canvas starts with and leaves behind, with fake parts | nothing | `npm test` |
 | Unit | `unit/loading/` | that the loading layer blocks the editor and gives it back | nothing | `npm test` |
-| Unit | `unit/player/` | what the player does when it opens, closes, changes size and its buttons are pressed, and how fast it plays | nothing | `npm test` |
-| Unit | `unit/animation/` | the steps of a playback: that each point is brought into view, how far it is and whether it is playing | nothing | `npm test` |
+| Unit | `unit/player/` | what the player does when it opens, closes, jumps, changes size and its buttons are pressed, and how fast it plays | nothing | `npm test` |
+| Unit | `unit/animation/` | the steps of a playback: that each point is brought into view, how far it is, whether it is playing, and the drawing up to a step | nothing | `npm test` |
 | Unit | `unit/menu/` | what the box of the pattern name keeps and what it brings back | nothing | `npm test` |
 | Unit | `unit/dialog/` | reading the thread width of the colour window | nothing | `npm test` |
 | Unit | `unit/data-model/` | the converter between the canvas pattern and the data model, including that everything it makes passes the shared rules | nothing | `npm test` |

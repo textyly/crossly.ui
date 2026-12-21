@@ -7,13 +7,13 @@ The YouTube and Facebook logos in `icons/` belong to their owners and come from 
 ## How a click travels
 
 ```
-startup.ts              creates the pieces, connects them and opens the latest pattern
+startup.ts              creates the pieces, opens the latest pattern and connects them
 canvas/input/           turns pointer, wheel and touch events into positions, and says when to paint again; the player's only moves the fabric
 canvas/virtual/         holds the geometry and the state: which dot, which stitch, how far zoomed
 canvas/drawing/         renders what the virtual canvases tell it: raster for fabric and stitches, SVG for the cue
-canvas/crossly/         ties the layers into one canvas and builds it from the page
+canvas/crossly/         ties the layers into one canvas and builds it from the page, with its pattern
 menu/ and dialog/       the buttons and windows of the page; they only raise events
-player/                 the screen over the editor that plays the drawing, on a canvas of its own
+player/                 the screen over the editor that plays the drawing, on canvases of its own
 loading/                the layer that blocks the editor while it starts
 handlers/               connect menus, dialogs, the canvas and the save timer to the stores and each other
 stores/                 decide what a result or an error means
@@ -27,6 +27,8 @@ A handler does nothing until `startListening()` is called, and stops when it is 
 
 At the start the editor is blocked while the latest saved pattern is looked for, so that nothing is drawn which the pattern would then replace. It does not wait for ever: after the time set in `config/`, or after an error, it opens an empty pattern. Nothing is saved for an empty pattern until a stitch is drawn.
 
+A canvas is created with its pattern and is not reused: what shows another pattern is a new canvas, and the old one is disposed. So nothing has to be reset, and nothing is left over. The editor starts with an empty canvas and replaces it when the latest pattern has arrived, and only then connects the handlers that hold a canvas. The player takes a new one every time it opens, restarts or jumps to a step. Loading places stitches but draws no needle, so after a jump the player takes the last steps again.
+
 A phone may throw away the picture of a canvas while it sleeps, and the grid then looks empty although the pattern is still there. So the input asks for the grid to be painted again when the page becomes visible or the browser restores a canvas. The browser does not pass the restore event up from a canvas, so it is caught on its way down.
 
 ## Where the rest is
@@ -36,7 +38,7 @@ A phone may throw away the picture of a canvas while it sleeps, and the grid the
 | `canvas/utilities/` | the typed arrays that hold dots and thread paths, so a redraw creates no objects and the box around a drawing |
 | `data-model/` | turns the canvas pattern into the pattern data model and back |
 | `pattern/` | what a pattern is for the editor: its name and its drawing |
-| `animation/` | plays a pattern back on the canvas, stitch by stitch, and says how far it is |
+| `animation/` | plays a pattern back on the canvas, stitch by stitch, says how far it is and cuts a drawing at a step |
 | `config/` | the numbers of the editor: spacing, dot and thread sizes, zoom steps, how often a drawing is saved and how fast it plays |
 | `messaging/` | the small event channels that the layers talk through |
 | `general/` | the `Base` class: an object that can be disposed and unsubscribes what it listened to |
