@@ -58,11 +58,6 @@ export type CrosslyCanvasConfig = {
 export type PatternConfig = {
     saveIntervalMs: number;
     defaultName: string;
-    openTimeoutMs: number;
-};
-
-export type HttpConfig = {
-    timeoutMs: number;
 };
 
 export type PlayerConfig = {
@@ -73,7 +68,6 @@ export type PlayerConfig = {
 
 export type CrosslyConfig = {
     player: PlayerConfig;
-    http: HttpConfig;
     canvas: CrosslyCanvasConfig;
     pattern: PatternConfig;
 };

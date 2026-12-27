@@ -1,31 +1,20 @@
 import { expect } from 'chai';
-import { patient, pageAddress, session } from './consts.js';
+import { patient, pageAddress, guestAccount } from './consts.js';
 import { createFetcher, createPage, empty, json } from './mocks.js';
 import { AuthClient } from '../../../src/code/backend/auth/authClient.js';
 import { HttpClient } from '../../../src/code/backend/http/httpClient.js';
 
 describe('auth client', () => {
-    it('starts a session with one request', async () => {
-        const { fetcher, requests } = createFetcher(() => json(session, 201));
+    it('logs in with one request', async () => {
+        const { fetcher, requests } = createFetcher(() => json(guestAccount, 201));
         const { page } = createPage(pageAddress);
         const auth = new AuthClient(new HttpClient(fetcher, patient), page);
 
-        const answer = await auth.startSession();
+        const answer = await auth.login();
 
-        expect(answer).to.deep.equal(session);
+        expect(answer).to.deep.equal(guestAccount);
         expect(requests[0].method).to.equal('POST');
-        expect(requests[0].path).to.equal('/api/v1/auth/session');
-    });
-
-    it('asks who is signed in', async () => {
-        const { fetcher, requests } = createFetcher(() => json({ ...session, email: 'a@b.c' }));
-        const { page } = createPage(pageAddress);
-        const auth = new AuthClient(new HttpClient(fetcher, patient), page);
-
-        const answer = await auth.me();
-
-        expect(answer.email).to.equal('a@b.c');
-        expect(requests[0].path).to.equal('/api/v1/auth/me');
+        expect(requests[0].path).to.equal('/api/v1/auth/login');
     });
 
     it('goes to the sign-in address', () => {
@@ -38,30 +27,18 @@ describe('auth client', () => {
         expect(assigned).to.deep.equal(['/api/v1/auth/login/google']);
     });
 
-    it('confirms a sign-in', async () => {
-        const { fetcher, requests } = createFetcher(() => json({ clientId: 'client-1', guest: false }));
-        const { page } = createPage(pageAddress);
-        const auth = new AuthClient(new HttpClient(fetcher, patient), page);
-
-        const answer = await auth.confirmSignIn();
-
-        expect(answer.guest).to.equal(false);
-        expect(requests[0].method).to.equal('POST');
-        expect(requests[0].path).to.equal('/api/v1/auth/login/confirm');
-    });
-
-    it('signs out', async () => {
+    it('logs out', async () => {
         const { fetcher, requests } = createFetcher(() => empty(204));
         const { page } = createPage(pageAddress);
         const auth = new AuthClient(new HttpClient(fetcher, patient), page);
 
-        await auth.signOut();
+        await auth.logOut();
 
         expect(requests[0].method).to.equal('POST');
         expect(requests[0].path).to.equal('/api/v1/auth/logout');
     });
 
-    ['ok', 'confirm', 'already', 'failed'].forEach((result) => {
+    ['ok', 'already', 'failed'].forEach((result) => {
         it(`reads the sign-in result "${result}" and removes it from the address`, () => {
             const { fetcher } = createFetcher(() => json({}));
             const { page, replaced } = createPage(`${pageAddress}?signIn=${result}&keep=1`);

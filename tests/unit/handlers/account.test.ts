@@ -2,19 +2,19 @@ import { expect } from 'chai';
 import type { VoidListener } from '../../../src/code/types.js';
 import { AccountHandler } from '../../../src/code/handlers/account.js';
 import type { SignInResult } from '../../../src/code/backend/auth/types.js';
+import type { AccountResponse } from '@textyly/crossly-client-auth-contracts';
 import type { IPatternStore } from '../../../src/code/stores/pattern/types.js';
+import type { IAccountStore } from '../../../src/code/stores/account/types.js';
 import type { AccountView, IAccountContent } from '../../../src/code/dialog/types.js';
-import type { ISessionStore, SessionChangeListener, SessionState } from '../../../src/code/stores/session/types.js';
 
 describe('account handler', () => {
     const logError = console.error;
 
-    function createHandler(state: SessionState, result?: SignInResult, saveFailure?: Error) {
+    function createHandler(account: AccountResponse, result?: SignInResult, saveFailure?: Error) {
         const calls: string[] = [];
         const views: AccountView[] = [];
         const press = new Map<string, VoidListener>();
         const button = (name: string) => (listener: VoidListener) => { press.set(name, listener); return () => { }; };
-        let change: SessionChangeListener = () => { };
 
         const content = {
             present: (view: AccountView) => { views.push(view); },
@@ -22,16 +22,12 @@ describe('account handler', () => {
             hide: () => calls.push('hide'),
             onSignIn: button('signIn'),
             onSignOut: button('signOut'),
-            onSwitchAccount: button('switch'),
-            onStayGuest: button('stay'),
         };
-        const session = {
-            state,
+        const accountStore = {
+            account,
             takeSignInResult: () => result,
-            signIn: () => { calls.push('sign in'); },
-            signOut: async () => { calls.push('sign out'); },
-            confirmSignIn: async () => { calls.push('confirm'); },
-            onChange: (listener: SessionChangeListener) => { change = listener; return () => { }; },
+            signInAsExternalAccount: () => { calls.push('sign in'); },
+            logOut: async () => { calls.push('log out'); },
         };
         const store = {
             flush: async () => {
@@ -42,36 +38,34 @@ describe('account handler', () => {
             },
         };
         const page = { reload: () => calls.push('reload') };
-        const handler = new AccountHandler(content as unknown as IAccountContent, session as unknown as ISessionStore, store as unknown as IPatternStore, page);
+        const handler = new AccountHandler(
+            content as unknown as IAccountContent,
+            accountStore as unknown as IAccountStore,
+            store as unknown as IPatternStore,
+            page);
         handler.startListening();
 
         const click = async (name: string) => { await press.get(name)?.({}); };
-        const report = (next: SessionState) => change({ state: next });
         const names = () => views.map((view) => view.name);
 
-        return { calls, views, click, report, names };
+        return { calls, views, click, names };
     }
 
-    const guest: SessionState = { status: 'active', clientId: 'a', guest: true };
-    const account: SessionState = { status: 'active', clientId: 'b', guest: false, email: 'someone@example.com' };
+    const guest: AccountResponse = { account: 'guest' };
+    const google: AccountResponse = { account: 'google', email: 'someone@example.com' };
 
     afterEach(() => (console.error = logError));
 
-    it('shows whether someone is signed in, and follows the session', () => {
-        const { views, report } = createHandler(guest);
+    it('shows a guest who can sign in', () => {
+        const { views } = createHandler(guest);
 
-        report(account);
-
-        expect(views).to.deep.equal([{ name: 'guest' }, { name: 'signedIn', email: 'someone@example.com' }]);
+        expect(views).to.deep.equal([{ name: 'guest' }]);
     });
 
-    it('asks before switching, and keeps asking when the session changes', () => {
-        const { calls, names, report } = createHandler(guest, 'confirm');
+    it('shows who is signed in', () => {
+        const { views } = createHandler(google);
 
-        report(guest);
-
-        expect(names()).to.deep.equal(['guest', 'switchAccount']);
-        expect(calls).to.deep.equal(['show']);
+        expect(views).to.deep.equal([{ name: 'signedIn', email: 'someone@example.com' }]);
     });
 
     it('says when a sign-in failed', () => {
@@ -99,29 +93,11 @@ describe('account handler', () => {
         expect(names()).to.deep.equal(['guest', 'signInFailed']);
     });
 
-    it('saves, signs out and reloads the page', async () => {
-        const { calls, click } = createHandler(account);
+    it('saves, logs out and reloads the page', async () => {
+        const { calls, click } = createHandler(google);
 
         await click('signOut');
 
-        expect(calls).to.deep.equal(['save', 'sign out', 'reload']);
-    });
-
-    it('switches the account and reloads the page', async () => {
-        const { calls, click } = createHandler(guest, 'confirm');
-
-        await click('switch');
-
-        expect(calls).to.deep.equal(['show', 'confirm', 'reload']);
-    });
-
-    it('closes the window and follows the session again when the guest stays', async () => {
-        const { calls, names, click, report } = createHandler(guest, 'confirm');
-
-        await click('stay');
-        report(account);
-
-        expect(calls).to.deep.equal(['show', 'hide']);
-        expect(names()).to.deep.equal(['guest', 'switchAccount', 'guest', 'signedIn']);
+        expect(calls).to.deep.equal(['save', 'log out', 'reload']);
     });
 });

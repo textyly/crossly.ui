@@ -48,7 +48,7 @@ Without this the editor works as for a guest, and the sign-in button leads to an
 4. Run `npm start`. If the stack is already running, `npm run services` hands it the new values.
 5. Open `http://localhost:5000`, in a normal browser and under that name, not `127.0.0.1`. Choose **Account**, then **Sign in with Google**.
 
-Worth trying: a first sign-in keeps what you drew as a guest, signing out leaves an empty grid, and signing in again after drawing as a guest asks whether to switch to the account. `docker compose down -v` deletes the local accounts and patterns.
+Worth trying: a first sign-in keeps what you drew as a guest, signing out leaves an empty grid, and signing in to an account that already has patterns switches to it, while what you drew as a guest stays with the guest. `docker compose down -v` deletes the local accounts and patterns.
 
 ## Test it
 

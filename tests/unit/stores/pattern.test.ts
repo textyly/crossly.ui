@@ -1,27 +1,23 @@
 import { expect } from 'chai';
+import { FakePatterns } from './mocks.js';
 import { thread, defaultName } from './consts.js';
-import { FakeAuth, FakePatterns } from './mocks.js';
 import { createPath, createPattern } from '../data-model/mocks.js';
 import { Converter } from '../../../src/code/data-model/converter.js';
-import type { ISessionStore } from '../../../src/code/stores/session/types.js';
-import { SessionStore } from '../../../src/code/stores/session/sessionStore.js';
 import { PatternStore } from '../../../src/code/stores/pattern/patternStore.js';
+import { PatternsStore } from '../../../src/code/stores/patterns/patternsStore.js';
 import { DataModelValidator } from '@textyly/crossly-private-persistence-contracts';
-import type { IPatternsRepository, OpenedPattern } from '../../../src/code/repositories/patterns/types.js';
-import { PatternsRepository } from '../../../src/code/repositories/patterns/patternsRepository.js';
+import type { IPatternsStore, OpenedPattern } from '../../../src/code/stores/patterns/types.js';
 
 describe('pattern store', () => {
     function createStore(opened?: OpenedPattern) {
-        const auth = new FakeAuth();
         const client = new FakePatterns();
-        const session = new SessionStore(auth);
         const converter = new Converter();
         const validator = new DataModelValidator();
-        const repository = new PatternsRepository(client, converter, validator);
-        const blank = { name: defaultName, drawing: createPattern() };
-        const store = new PatternStore(repository, session, opened ?? blank);
+        const repository = new PatternsStore(client, converter, validator);
+        const blank = { name: defaultName, pattern: createPattern() };
+        const store = new PatternStore(repository, opened ?? blank);
 
-        return { auth, client, store };
+        return { client, store };
     }
 
     const oneDot = () => createPattern(createPath(thread, [[1, 1]]));
@@ -30,53 +26,49 @@ describe('pattern store', () => {
     const empty = () => createPattern(createPath(thread, []));
 
     it('writes nothing when nothing changed', async () => {
-        const { auth, client, store } = createStore();
+        const { client, store } = createStore();
 
         await store.save();
 
         expect(client.requests).to.have.length(0);
-        expect(auth.started).to.equal(0);
     });
 
-    it('creates no guest for a single dot, which is not a stitch yet', async () => {
-        const { auth, client, store } = createStore();
+    it('writes nothing for a single dot, which is not a stitch yet', async () => {
+        const { client, store } = createStore();
 
         store.change(oneDot());
         await store.save();
 
         expect(client.requests).to.have.length(0);
-        expect(auth.started).to.equal(0);
     });
 
-    it('creates a guest and a pattern with the default name for the first segment', async () => {
-        const { auth, client, store } = createStore();
+    it('creates a pattern with the default name for the first segment', async () => {
+        const { client, store } = createStore();
 
         store.change(oneSegment());
         await store.save();
 
-        expect(auth.started).to.equal(1);
         expect(client.requests).to.have.length(1);
         expect(client.requests[0].kind).to.equal('create');
         expect(client.requests[0].model.name).to.equal(defaultName);
         expect(client.requests[0].model.pattern[0].needlePath.indexesX).to.deep.equal([1, 2]);
     });
 
-    it('replaces the same pattern after a later change, with the same guest', async () => {
-        const { auth, client, store } = createStore();
+    it('replaces the same pattern after a later change', async () => {
+        const { client, store } = createStore();
 
         store.change(oneSegment());
         await store.save();
         store.change(twoSegments());
         await store.save();
 
-        expect(auth.started).to.equal(1);
         expect(client.requests.map((request) => request.kind)).to.deep.equal(['create', 'replace']);
         expect(client.requests[1].id).to.equal('pattern-1');
         expect(client.requests[1].model.pattern[0].needlePath.indexesX).to.deep.equal([1, 2, 3]);
     });
 
     it('updates the pattern it was opened with, under its name, once it changes', async () => {
-        const opened = { id: 'saved', name: 'Rose', drawing: oneSegment() };
+        const opened = { id: 'saved', name: 'Rose', pattern: oneSegment() };
         const { client, store } = createStore(opened);
 
         await store.save();
@@ -115,12 +107,11 @@ describe('pattern store', () => {
     const noNames = [undefined, null, '', '   '] as unknown as string[];
 
     it('cannot be made from a pattern without a name', () => {
-        const repository = {} as IPatternsRepository;
-        const session = {} as ISessionStore;
+        const repository = {} as IPatternsStore;
 
-        const drawing = createPattern();
+        const pattern = createPattern();
 
-        noNames.forEach((name) => expect(() => new PatternStore(repository, session, { name, drawing })).to.throw(/name/));
+        noNames.forEach((name) => expect(() => new PatternStore(repository, { name, pattern })).to.throw(/name/));
     });
 
     it('says the name it saves under', () => {
@@ -143,14 +134,13 @@ describe('pattern store', () => {
         expect(client.requests[0].model.name).to.equal('Rose');
     });
 
-    it('writes nothing and creates no guest for a name alone', async () => {
-        const { auth, client, store } = createStore();
+    it('writes nothing for a name alone', async () => {
+        const { client, store } = createStore();
 
         store.rename('Rose');
         await store.save();
 
         expect(client.requests).to.have.length(0);
-        expect(auth.started).to.equal(0);
     });
 
     it('sends nothing again until there is a new change', async () => {

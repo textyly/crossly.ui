@@ -8,3 +8,7 @@ export interface IHttpClient {
     patch<TResponse>(path: string, body?: unknown): Promise<TResponse>;
     delete(path: string): Promise<void>;
 }
+
+export type HttpConfig = {
+    timeoutMs: number;
+};

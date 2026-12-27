@@ -40,7 +40,7 @@
     "ws": "^8.18.0"
   },
   "dependencies": {
-    "@textyly/crossly-client-auth-contracts": "^0.1.0",
+    "@textyly/crossly-client-auth-contracts": "^0.4.0",
     "@textyly/crossly-client-preferences-contracts": "^0.1.0",
     "@textyly/crossly-private-persistence-contracts": "^0.2.0"
   }

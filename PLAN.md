@@ -10,18 +10,18 @@ What is left to make the editor usable. The grid works and the latest drawing co
 - A new visitor lands on a blank grid.
 - A drawing is saved automatically.
 - The services are called at `/api/v1/...` on the editor's own address (hub decision 0002).
-- Layers: menus, dialogs and the canvas never call a service. Handlers connect them through events to stores (session, pattern), and the stores use the clients. A repository converts between the grid's drawing and the data model and validates it. A store keeps requests in order and decides what each error means.
-- The backend is used lazily. No guest is created until there is something to keep: the first stitch segment, not the first click. A returning visitor is recognised with `GET /me`, which writes nothing.
+- Layers: menus, dialogs and the canvas never call a service. Handlers connect them through events to stores (account, config, pattern), and the stores use the clients. A repository converts between the grid's drawing and the data model and validates it. A store keeps requests in order and decides what each error means.
+- The editor logs in once at startup: Auth makes a guest, or recognises the account.
 
 ## Steps
 
 ### 1. Make it start
 
 - [x] `esbuild` bundles the editor into one script file: 96 files and 58 KB compressed became 1 file and 19 KB. `tsc` only checks the types and compiles the tests. The bundle also lets the stores import the contracts package by name.
-- [x] The grid draws at once, and drawing works when the services are not there. Only a lookup of the session runs in the background; a guest is created at the first stitch segment.
+- [x] The grid draws at once, and drawing works when the services are not there. Only the login runs in the background.
 - [x] Relative addresses, and Docker Compose (`npm start`) running the services and a gateway that serves the editor's files, all behind one address, `http://localhost:5000`.
 - [x] Clients for auth, preferences and patterns, with unit tests, checked against the real services. The latest contract packages. The console commands and the unused service code are removed.
-- [x] A session store: on load it recognises a returning visitor without writing anything and rolls their session forward, it creates a guest only when asked (`ensure()`), it reads the result of a sign-in, and it reports a lost session (`401`) without creating a new guest.
+- [x] An account store: it is created after the login at startup and keeps the account Auth answered. It starts the sign-in and the sign-out and reads the result of a sign-in. It has no state, and an error from a service just fails the call.
 - [x] CI and the deployment manifests like the other repositories: `main` protected, a vulnerability scan, a smoke test that runs the image the way the cluster does, `/health` and `/ready`, and the manifests in `deploy/`.
 - [x] `README.md`, `CONTRIBUTING.md`, `AGENTS.md` and the READMEs of `src/`, `tests/`, `deploy/` and the workflows like the other repositories, and a test that the links in them work. The READMEs of the folders inside `src/code/` are not written yet.
 - [x] The ingress and the Flux Kustomization of the editor are named like the services' (`crossly-ui`).
@@ -34,11 +34,11 @@ Done when a fresh clone starts with one command and shows the grid with the serv
 The editor connects to the services first, so that a person can come back to what they drew.
 
 - [x] The bugs that would corrupt what gets saved are fixed, each with a test: thread width 10 was read as 12, drawing on a loaded pattern added a stitch nobody drew, and changing the colour without drawing left empty paths.
-- [x] A patterns repository converts the grid's drawing to the data model and validates it. A pattern store sends one request at a time and keeps a failed save for the next round. Right before its first save it asks the session store for a session, which is what the first stitch segment triggers.
+- [x] A patterns store converts the grid's drawing to the data model and validates it. A pattern store sends one request at a time and keeps a failed save for the next round.
 - [x] Saving automatically: every 10 seconds, when something changed. The interval is in `ConfigFactory`.
-- [x] A returning visitor's most recent pattern opens by itself. A loading layer blocks the editor meanwhile, for a limited time.
+- [x] A returning visitor's most recent pattern opens by itself, and an empty pattern when none is saved. A loading layer blocks the editor meanwhile.
 - [ ] Showing whether the drawing is saving, saved or not saved.
-- [ ] What happens when the session is lost while drawing.
+- [ ] What happens when the account is lost while drawing: today a `401` just fails the save.
 - [ ] A new pattern with a chosen size. Today it is always 1100 x 1100.
 - [x] The open pattern is renamed in the box beside the menus.
 - [ ] The list of patterns: open, rename and delete, 20 at a time.
@@ -48,7 +48,7 @@ Done when a reload brings the drawing back.
 ### 3. Google sign-in
 
 - [x] Signing in and out. The drawing is saved before the page is left.
-- [x] Asking before switching to an existing account (`?signIn=confirm`), and saying when a sign-in fails (`?signIn=failed`).
+- [x] Saying when a sign-in fails (`?signIn=failed`). Signing in to an account that already exists switches to it, and what was drawn as a guest stays with the guest.
 - [ ] The sign-in button as Google publishes it, with its logo.
 - [ ] A page saying what is kept about a person, since the Auth service keeps the email address.
 - [ ] When a visit finds no session but this browser has signed in before (cookies cleared, a year away, an expired session), offering "Sign in to see your patterns" before the person starts drawing. The browser keeps one flag in its local storage for this, with nothing secret in it.

@@ -1,3 +1,5 @@
+export const requestTimeoutMs = 60000;
+
 export const jsonType = 'application/json';
 
 export const bytesType = 'application/octet-stream';
