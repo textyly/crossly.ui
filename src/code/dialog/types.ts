@@ -21,8 +21,6 @@ export interface IAccountContent extends IDialogContent, IDisposable {
 
     onSignIn(listener: VoidListener): VoidUnsubscribe;
     onSignOut(listener: VoidListener): VoidUnsubscribe;
-    onSwitchAccount(listener: VoidListener): VoidUnsubscribe;
-    onStayGuest(listener: VoidListener): VoidUnsubscribe;
 }
 
 export interface IShareContent extends IDialogContent, IDisposable {
@@ -35,7 +33,6 @@ export interface IThreadPickerContent extends IDialogContent, IDisposable {
 export type AccountView =
     | { name: "guest" }
     | { name: "signedIn"; email?: string }
-    | { name: "switchAccount" }
     | { name: "signInFailed" }
     | { name: "signOutFailed" };
 

@@ -1,10 +1,9 @@
 import assert from '../../asserts/assert.js';
 import { Base } from '../../general/base.js';
 import type { IPatternStore } from './types.js';
-import type { ISessionStore } from '../session/types.js';
 import { minPathPoints } from '../../data-model/consts.js';
 import type { CrosslyCanvasPattern } from '../../canvas/types.js';
-import type { IPatternsRepository, OpenedPattern } from '../../repositories/patterns/types.js';
+import type { IPatternsStore, OpenedPattern } from '../patterns/types.js';
 
 export class PatternStore extends Base implements IPatternStore {
     private patternId?: string;
@@ -15,8 +14,7 @@ export class PatternStore extends Base implements IPatternStore {
     private saving?: Promise<void>;
 
     public constructor(
-        private readonly repository: IPatternsRepository,
-        private readonly session: ISessionStore,
+        private readonly repository: IPatternsStore,
         opened: OpenedPattern,
     ) {
         super(PatternStore.name);
@@ -24,7 +22,7 @@ export class PatternStore extends Base implements IPatternStore {
 
         this.patternId = opened.id;
         this.patternName = opened.name;
-        this.pattern = opened.drawing;
+        this.pattern = opened.pattern;
 
         this.patternChanged = false;
     }
@@ -83,9 +81,7 @@ export class PatternStore extends Base implements IPatternStore {
     }
 
     private async persist(drawing: CrosslyCanvasPattern): Promise<void> {
-        await this.session.ensure();
-
-        const pattern = { name: this.patternName, drawing };
+        const pattern = { name: this.patternName, pattern: drawing };
 
         if (this.patternId) {
             await this.repository.replace(this.patternId, pattern);

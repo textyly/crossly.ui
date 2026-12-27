@@ -5,7 +5,7 @@ How code and documentation are written here. It is the same for people and AI as
 ## Code
 
 - **Parts of the page never call a service.** Menus, dialogs and the canvas only raise events. A handler connects them to a store, a store decides what a result or an error means, and the clients in `src/code/backend/` make the requests.
-- **The backend is used lazily.** Opening the editor writes nothing. A guest is created when there is something to keep: the first stitch segment, not the first click.
+- **Every visitor logs in once at startup.** The editor calls `POST /login` when it starts, and a visitor with no account becomes a guest. Nothing else in the editor creates a guest.
 - **A virtual canvas holds the geometry and the state and never draws.** A drawing canvas only renders what a virtual canvas tells it and knows nothing about grid maths. Keep that separation.
 - **One type for one thing.** The pattern data model and its rules come from `@textyly/crossly-private-persistence-contracts`, and the answers of the other services from their contracts packages. Do not copy them.
 - **The session stays in its httpOnly cookie.** Do not move it into storage that JavaScript can read.
@@ -45,7 +45,7 @@ One import per line, the shortest line first. Import from a file only once.
 ```ts
 import { Base } from '../../general/base.js';
 import { Messaging1 } from '../../messaging/impl.js';
-import { SessionLostError } from './sessionLostError.js';
+import { HttpError } from '../../backend/http/httpError.js';
 ```
 
 TypeScript uses ES modules, so relative imports end in `.js`.
@@ -92,7 +92,7 @@ The code that redraws the grid runs for every visible dot. Do not create an obje
 
 These touch several folders.
 
-**Call a service.** Add the method to its client in `src/code/backend/`, with a unit test that uses a fake `fetch`. Let a store call it and decide what a failure means, and let a handler connect the store to the page. A call about saved patterns goes through the repository in `src/code/repositories/`. See [`src/`](src/README.md).
+**Call a service.** Add the method to its client in `src/code/backend/`, with a unit test that uses a fake `fetch`. Let a store call it and decide what a failure means, and let a handler connect the store to the page. A call about saved patterns goes through the patterns store in `src/code/stores/patterns/`. See [`src/`](src/README.md).
 
 **Add a button or a dialog.** Add it to `src/index.html`, give it a class in `menu/` or `dialog/` that raises an event, and connect it in a handler in `handlers/`.
 

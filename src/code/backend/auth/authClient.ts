@@ -1,7 +1,7 @@
 import type { IHttpClient } from '../http/types.js';
 import type { IAuthClient, SignInPage, SignInResult } from './types.js';
-import type { MeResponse, SessionResponse } from '@textyly/crossly-client-auth-contracts';
-import { confirmPath, logoutPath, mePath, sessionPath, signInParameter, signInPath, signInResults } from './consts.js';
+import type { AccountResponse } from '@textyly/crossly-client-auth-contracts';
+import { loginPath, logoutPath, signInParameter, signInPath, signInResults } from './consts.js';
 
 export class AuthClient implements IAuthClient {
     public constructor(
@@ -9,23 +9,15 @@ export class AuthClient implements IAuthClient {
         private readonly page: SignInPage,
     ) {}
 
-    public startSession(): Promise<SessionResponse> {
-        return this.http.post<SessionResponse>(sessionPath);
-    }
-
-    public me(): Promise<MeResponse> {
-        return this.http.get<MeResponse>(mePath);
+    public login(): Promise<AccountResponse> {
+        return this.http.post<AccountResponse>(loginPath);
     }
 
     public signIn(): void {
         this.page.location.assign(signInPath);
     }
 
-    public confirmSignIn(): Promise<SessionResponse> {
-        return this.http.post<SessionResponse>(confirmPath);
-    }
-
-    public signOut(): Promise<void> {
+    public logOut(): Promise<void> {
         return this.http.post<void>(logoutPath);
     }
 

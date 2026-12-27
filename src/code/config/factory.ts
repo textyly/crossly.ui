@@ -7,18 +7,16 @@ import {
     CrosslyCanvasConfig,
     PatternConfig,
     CrosslyConfig,
-    HttpConfig,
     PlayerConfig,
 } from "../config/types.js";
 
 export class ConfigFactory {
     public create(): CrosslyConfig {
-        const http = this.createHttpConfig();
         const player = this.createPlayerConfig();
         const canvas = this.createCanvasConfig();
         const pattern = this.createPatternConfig();
 
-        return { http, canvas, pattern, player };
+        return { canvas, pattern, player };
     }
 
     private createPlayerConfig(): PlayerConfig {
@@ -30,18 +28,10 @@ export class ConfigFactory {
         return playerConfig;
     }
 
-    private createHttpConfig(): HttpConfig {
-        const httpConfig = {
-            timeoutMs: 60000
-        };
-        return httpConfig;
-    }
-
     private createPatternConfig(): PatternConfig {
         const patternConfig = {
             saveIntervalMs: 10000,
-            defaultName: "Untitled",
-            openTimeoutMs: 5000
+            defaultName: "Untitled"
         };
         return patternConfig;
     }

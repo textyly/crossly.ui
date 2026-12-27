@@ -8,7 +8,7 @@ export const model: CrosslyDataModel = {
     pattern: [{ threadIndex: 0, needlePath: { indexesX: [0, 2, 2, 0], indexesY: [0, 2, 0, 2] } }],
 };
 
-export const session = { clientId: 'client-1', guest: true };
+export const guestAccount = { account: 'guest' };
 
 export const pageAddress = 'https://crossly.example/';
 

@@ -1,10 +1,10 @@
 import type { Pattern } from '../../pattern/types.js';
+import type { IPatternsStore, PersistedPattern } from './types.js';
 import type { IPatternsClient } from '../../backend/patterns/types.js';
-import type { IPatternsRepository, PersistedPattern } from './types.js';
 import type { IConverter, CrosslyDataModel } from '../../data-model/types.js';
 import type { IDataModelValidator, PatternSummary } from '@textyly/crossly-private-persistence-contracts';
 
-export class PatternsRepository implements IPatternsRepository {
+export class PatternsStore implements IPatternsStore {
     public constructor(
         private readonly client: IPatternsClient,
         private readonly converter: IConverter,
@@ -16,11 +16,11 @@ export class PatternsRepository implements IPatternsRepository {
     }
 
     public async get(id: string): Promise<PersistedPattern> {
-        const model = await this.client.get(id);
-        this.ensureValid(model);
-        const drawing = this.converter.convertToCanvasPattern(model);
+        const dataModel = await this.client.get(id);
+        this.ensureValid(dataModel);
 
-        return { id, name: model.name, drawing };
+        const canvasPattern = this.converter.convertToCanvasPattern(dataModel);
+        return { id, name: dataModel.name, pattern: canvasPattern };
     }
 
     public async getMany(ids: string[]): Promise<PersistedPattern[]> {
@@ -46,7 +46,7 @@ export class PatternsRepository implements IPatternsRepository {
         await this.client.replace(id, model);
     }
 
-    private toDataModel({ name, drawing }: Pattern): CrosslyDataModel {
+    private toDataModel({ name, pattern: drawing }: Pattern): CrosslyDataModel {
         const model = this.converter.convertToDataModel(name, drawing);
         this.ensureValid(model);
 

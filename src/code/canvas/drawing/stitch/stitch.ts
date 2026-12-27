@@ -80,9 +80,10 @@ export class StitchDrawingCanvas extends CanvasBase implements IStitchDrawingCan
             const bitmap = await this.rasterDrawing.createBitMap();
             assert.defined(bitmap, "bitmap");
 
-            this.clear();
-
-            this.rasterDrawing.drawBitMap(bitmap);
+            if (!this.disposed) {
+                this.clear();
+                this.rasterDrawing.drawBitMap(bitmap);
+            }
         }
     }
 

@@ -1,17 +1,21 @@
+import { replayedSteps } from "./consts.js";
 import { Base } from "../general/base.js";
 import { VoidUnsubscribe } from "../types.js";
 import { Messaging1 } from "../messaging/impl.js";
 import { IPlayer, IPlayerLayer } from "./types.js";
 import { PlayerConfig, CrosslyCanvasConfig } from "../config/types.js";
+import { AnimationSteps } from "../animation/steps.js";
 import { CrosslyCanvasAnimationFactory } from "../animation/factory.js";
-import { ICrosslyCanvasFacade, StitchPattern } from "../canvas/types.js";
+import { CrosslyCanvasPattern, ICrosslyCanvasFacade, StitchPattern } from "../canvas/types.js";
 import { CrosslyCanvasFacadeFactory } from "../canvas/crossly/factory.js";
 import { AnimationChangeEvent, AnimationChangeListener, IAnimation } from "../animation/types.js";
 
 export class Player extends Base implements IPlayer {
     private canvas?: ICrosslyCanvasFacade;
     private animation?: IAnimation;
+    private stopResizing?: VoidUnsubscribe;
     private speed = 1;
+    private showsBack = false;
     private readonly messaging = new Messaging1<AnimationChangeEvent>();
 
     constructor(
@@ -31,46 +35,39 @@ export class Player extends Base implements IPlayer {
 
         this.close();
         super.dispose();
-        this.canvas?.dispose();
         this.messaging.dispose();
     }
 
     public open(): void {
         this.layer.open();
-
-        if (!this.canvas) {
-            this.canvas = this.canvasFactory.createViewOnly(this.element, this.canvasConfig);
-            const resizeUn = this.canvas.onBoundsChange(this.handleResize.bind(this));
-            super.registerUn(resizeUn);
-        }
-
-        this.restart();
+        this.startAt(0);
+        this.play();
     }
 
     public close(): void {
         this.animation?.stopAnimating();
         this.animation = undefined;
+        this.removeCanvas();
 
         this.layer.close();
     }
 
     public restart(): void {
-        if (!this.canvas) {
+        if (!this.animation) {
             return;
         }
 
-        this.animation?.stopAnimating();
-
-        const pattern = this.editor.pattern;
-        const blank = { fabric: pattern.fabric, stitch: [] };
-        this.canvas.load(blank);
-
-        this.animation = this.animationFactory.create(this.canvas, pattern, this.config.revealMarginPx);
-        this.animation.onChange(this.handleChange.bind(this));
-        this.canvas.center(pattern.stitch, this.config.revealMarginPx);
-        this.canvas.draw();
-
+        this.startAt(0);
         this.play();
+    }
+
+    public jumpTo(progress: number): void {
+        if (!this.animation) {
+            return;
+        }
+
+        this.startAt(progress);
+        this.report();
     }
 
     public previous(): void {
@@ -104,11 +101,70 @@ export class Player extends Base implements IPlayer {
     }
 
     public toggleSplitView(): void {
-        this.canvas?.toggleSplitView();
+        if (!this.canvas) {
+            return;
+        }
+
+        this.showsBack = !this.showsBack;
+        this.canvas.toggleSplitView();
     }
 
     public onChange(listener: AnimationChangeListener): VoidUnsubscribe {
         return this.messaging.listenOnChannel1(listener);
+    }
+
+    private startAt(progress: number): void {
+        this.animation?.stopAnimating();
+        this.removeCanvas();
+
+        const pattern = this.editor.pattern;
+        const steps = new AnimationSteps(pattern);
+        const step = steps.findStep(progress);
+        const replayed = Math.min(step, replayedSteps);
+        const position = steps.findPosition(step - replayed);
+        const drawing = steps.cut(position);
+        const canvas = this.createCanvas(drawing);
+
+        this.animation = this.animationFactory.create(canvas, pattern, this.config.revealMarginPx, position);
+        canvas.center(pattern.stitch, this.config.revealMarginPx);
+        canvas.draw();
+        this.replay(this.animation, replayed);
+        this.animation.onChange(this.handleChange.bind(this));
+    }
+
+    // WHY: only a step draws the needle and follows it, so the last steps are taken and not loaded
+    private replay(animation: IAnimation, steps: number): void {
+        for (let step = 0; step < steps; step++) {
+            animation.manualNext();
+        }
+    }
+
+    private createCanvas(drawing: CrosslyCanvasPattern): ICrosslyCanvasFacade {
+        const canvas = this.canvasFactory.createViewOnly(this.element, this.canvasConfig, drawing);
+        this.stopResizing = canvas.onBoundsChange(this.handleResize.bind(this));
+        this.canvas = canvas;
+
+        if (this.showsBack) {
+            canvas.toggleSplitView();
+        }
+
+        return canvas;
+    }
+
+    private removeCanvas(): void {
+        this.stopResizing?.();
+        this.canvas?.dispose();
+
+        this.stopResizing = undefined;
+        this.canvas = undefined;
+    }
+
+    private report(): void {
+        if (this.animation) {
+            const { progress, isPlaying } = this.animation;
+            const event = { progress, isPlaying };
+            this.handleChange(event);
+        }
     }
 
     private play(): void {

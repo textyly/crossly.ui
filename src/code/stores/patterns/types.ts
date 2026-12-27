@@ -4,7 +4,7 @@ import type { PatternSummary } from '@textyly/crossly-private-persistence-contra
 export type PersistedPattern = Pattern & { id: string };
 export type OpenedPattern = Pattern & { id?: string };
 
-export interface IPatternsRepository {
+export interface IPatternsStore {
     list(): Promise<PatternSummary[]>;
     get(id: string): Promise<PersistedPattern>;
     getMany(ids: string[]): Promise<PersistedPattern[]>;

@@ -11,7 +11,7 @@
 
 <body>
     <div id="crossly-container">
-        <div id="crossly">
+        <div id="crossly" inert>
             <div id="front-side-container" class="side-container front">
 
                 <div class="top-floating-menu left">
@@ -97,7 +97,7 @@
                 </div>
             </div>
         </div>
-        <div id="loading" role="status" hidden>
+        <div id="loading" role="status">
             <div class="loading-circle"></div>
             <div>Loading</div>
         </div>
@@ -123,7 +123,7 @@
                 <button id="player-next" class="action-button" title="One step forward" aria-label="One step forward">
                     <img src="./icons/next.svg" />
                 </button>
-                <progress id="player-progress" title="Progress" aria-label="Progress" max="1" value="0"></progress>
+                <input id="player-progress" type="range" title="Progress" aria-label="Progress" min="0" max="1" step="any" value="0" />
                 <select id="player-speed" title="Speed" aria-label="Speed">
                     <option value="0.25">0.25×</option>
                     <option value="0.5">0.5×</option>
@@ -169,8 +169,6 @@
                     <p id="account-message"></p>
                     <button id="sign-in" type="button">Sign in with Google</button>
                     <button id="sign-out" type="button">Sign out</button>
-                    <button id="switch-account" type="button">Switch</button>
-                    <button id="stay-guest" type="button">Stay as guest</button>
                 </div>
             </div>
             <div id="share-content" class="dialog-content">

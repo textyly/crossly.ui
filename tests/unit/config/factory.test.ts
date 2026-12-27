@@ -9,13 +9,6 @@ describe('config factory', () => {
         expect(config.canvas).not.equal(undefined);
     });
 
-    it('gives up on a request after a minute', () => {
-        const configFactory = new ConfigFactory();
-        const config = configFactory.create();
-
-        expect(config.http.timeoutMs).to.equal(60000);
-    });
-
     it('names a new pattern Untitled', () => {
         const configFactory = new ConfigFactory();
         const config = configFactory.create();

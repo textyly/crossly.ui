@@ -1,6 +1,6 @@
 import { Base } from "../general/base.js";
 import { IMenuPlayerHandler } from "./types.js";
-import { ChangeSpeedEvent, IMenus } from "../menu/menus/types.js";
+import { ChangeSpeedEvent, IMenus, JumpEvent } from "../menu/menus/types.js";
 import { IPlayer } from "../player/types.js";
 import { AnimationChangeEvent } from "../animation/types.js";
 
@@ -62,6 +62,12 @@ export class MenuPlayerHandler extends Base implements IMenuPlayerHandler {
         this.player.setSpeed(event.speed);
     }
 
+    private handleJump(event: JumpEvent): void {
+        super.ensureAlive();
+
+        this.player.jumpTo(event.progress);
+    }
+
     private handleToggleSplitView(): void {
         super.ensureAlive();
 
@@ -96,6 +102,9 @@ export class MenuPlayerHandler extends Base implements IMenuPlayerHandler {
 
         const speedUn = playback.onChangeSpeed(this.handleChangeSpeed.bind(this));
         super.registerUn(speedUn);
+
+        const jumpUn = playback.onJump(this.handleJump.bind(this));
+        super.registerUn(jumpUn);
 
         const splitUn = this.menus.playerSplit.onToggleSplitView(this.handleToggleSplitView.bind(this));
         super.registerUn(splitUn);

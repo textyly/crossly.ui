@@ -4,13 +4,14 @@ import { InputCanvas } from "../input/input.js";
 import { ViewInputCanvas } from "../input/view.js";
 import { CrosslyCanvasFacade } from "./facade.js";
 import { CrosslyCanvasConfig } from "../../config/types.js";
-import { CanvasSide, ICrosslyCanvasFacade } from "../types.js";
+import { CanvasSide, CrosslyCanvasPattern, ICrosslyCanvasFacade } from "../types.js";
 import { VectorDrawingCanvas } from "../drawing/vector/vector.js";
 import { FabricRasterDrawingCanvas } from "../drawing/raster/fabric.js";
 import { StitchRasterDrawingCanvas } from "../drawing/raster/stitch.js";
 
 export class CrosslyCanvasBuilder {
     private config!: CrosslyCanvasConfig;
+    private pattern!: CrosslyCanvasPattern;
 
     private frontInputHtmlElement!: HTMLElement;
     private frontFabricHtmlElement!: HTMLCanvasElement;
@@ -27,6 +28,7 @@ export class CrosslyCanvasBuilder {
 
     public build(): ICrosslyCanvasFacade {
         assert.defined(this.config, "CrosslyCanvasConfig");
+        assert.defined(this.pattern, "CrosslyCanvasPattern");
 
         assert.defined(this.frontInputHtmlElement, "frontInputHtmlElement");
         assert.defined(this.frontFabricHtmlElement, "frontFabricHtmlElement");
@@ -43,6 +45,11 @@ export class CrosslyCanvasBuilder {
 
     public withConfig(config: CrosslyCanvasConfig): CrosslyCanvasBuilder {
         this.config = config;
+        return this;
+    }
+
+    public withPattern(pattern: CrosslyCanvasPattern): CrosslyCanvasBuilder {
+        this.pattern = pattern;
         return this;
     }
 
@@ -118,7 +125,8 @@ export class CrosslyCanvasBuilder {
             frontStitchRasterDrawing,
             backStitchRasterDrawing,
             frontCueVectorDrawing,
-            backCueVectorDrawing);
+            backCueVectorDrawing,
+            this.pattern);
 
         return crosslyCanvasFacade;
     }

@@ -19,7 +19,6 @@ export abstract class StitchCanvas extends StitchCanvasBase {
     protected _pattern: Array<StitchThreadPath>;
     protected _redoPattern: Array<IStitchThreadPath> | undefined;
 
-    private readonly defaultThread: ThreadsConfig;
     private readonly minThreadWidth: number;
     private readonly threadWidthZoomStep: number;
 
@@ -32,7 +31,6 @@ export abstract class StitchCanvas extends StitchCanvasBase {
         this.validateConfig(config);
 
         const threadConfig = config.threads;
-        this.defaultThread = threadConfig;
         this.minThreadWidth = threadConfig.minWidth;
         this.threadWidthZoomStep = threadConfig.widthZoomStep;
 
@@ -110,8 +108,6 @@ export abstract class StitchCanvas extends StitchCanvasBase {
     protected loadPattern(columns: number, rows: number, pattern: StitchPattern): void {
         this._columns = columns;
         this._rows = rows;
-        this._pattern = new Array<StitchThreadPath>();
-        this._redoPattern = undefined;
         let lastDotIdx: DotIndex | undefined = undefined;
 
         pattern.forEach((threadPath) => {
@@ -129,11 +125,6 @@ export abstract class StitchCanvas extends StitchCanvasBase {
                 lastDotIdx = { dotX: srcX[index], dotY: srcY[index] };
             }
         });
-
-        if (this._pattern.length === 0) {
-            const { name, color, width } = this.defaultThread;
-            this.useNewThread(name, color, width);
-        }
 
         this.clickedDotIdx = lastDotIdx;
     }

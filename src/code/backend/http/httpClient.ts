@@ -1,6 +1,5 @@
 import { HttpError } from './httpError.js';
-import type { Fetcher, IHttpClient } from './types.js';
-import type { HttpConfig } from '../../config/types.js';
+import type { Fetcher, HttpConfig, IHttpClient } from './types.js';
 import { bytesType, contentTypeHeader, jsonType } from './consts.js';
 
 export class HttpClient implements IHttpClient {

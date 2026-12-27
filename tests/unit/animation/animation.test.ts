@@ -17,7 +17,8 @@ describe('animation', () => {
             undo: () => calls.push('undo'),
         };
         const pattern = createPattern(createPath(blue, [[1, 1], [2, 2]]), createPath(red, [[3, 3]]));
-        const animation = new CrosslyCanvasAnimation(canvas as unknown as ICrosslyCanvasFacade, pattern, 60);
+        const start = { threadPathIdx: 0, dotIdx: 0 };
+        const animation = new CrosslyCanvasAnimation(canvas as unknown as ICrosslyCanvasFacade, pattern, 60, start);
         const changes: AnimationChangeEvent[] = [];
         animation.onChange((event) => changes.push(event));
         calls.length = 0;

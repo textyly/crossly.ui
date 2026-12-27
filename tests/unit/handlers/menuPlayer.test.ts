@@ -19,6 +19,7 @@ describe('menu and player handler', () => {
                 onToggle: button('toggle'),
                 onNext: button('next'),
                 onChangeSpeed: button('setSpeed'),
+                onJump: button('jump'),
                 show: (progress: number, isPlaying: boolean) => calls.push(`show ${progress} ${isPlaying}`),
             },
             playerSplit: { onToggleSplitView: button('toggleSplitView') },
@@ -32,6 +33,7 @@ describe('menu and player handler', () => {
             previous: () => calls.push('previous'),
             toggle: () => calls.push('toggle'),
             next: () => calls.push('next'),
+            jumpTo: (progress: number) => calls.push(`jumpTo ${progress}`),
             setSpeed: (speed: number) => calls.push(`setSpeed ${speed}`),
             toggleSplitView: () => calls.push('toggleSplitView'),
             onChange: (listener: AnimationChangeListener) => { report = listener; return () => () => { }; },
@@ -58,6 +60,14 @@ describe('menu and player handler', () => {
         press.get('setSpeed')?.({ speed: 0.75 });
 
         expect(calls).to.deep.equal(['setSpeed 0.75']);
+    });
+
+    it('passes the chosen place to the player', () => {
+        const { calls, press } = createHandler();
+
+        press.get('jump')?.({ progress: 0.5 });
+
+        expect(calls).to.deep.equal(['jumpTo 0.5']);
     });
 
     it('shows how far the player is and whether it is playing', () => {

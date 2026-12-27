@@ -32,15 +32,17 @@ export class FakeParts {
 
     public get canvasFactory(): CrosslyCanvasFacadeFactory {
         const canvas = {
-            load: (pattern: CrosslyCanvasPattern) => { this.loaded.push(pattern); this.calls.push('load'); },
+            dispose: () => { this.calls.push('dispose'); },
             center: (_stitch: unknown, marginPx: number) => { this.calls.push(`center ${marginPx}`); },
             centerDrawing: () => { this.calls.push('center drawing'); },
             draw: () => { this.calls.push('draw'); },
             toggleSplitView: () => { this.calls.push('split'); },
-            onBoundsChange: (listener: () => void) => { this.resizeListener = listener; },
+            onBoundsChange: (listener: () => void) => { this.resizeListener = listener; return () => { this.resizeListener = undefined; }; },
         };
-        const createViewOnly = (_element: Element, _config: CrosslyCanvasConfig) => {
+        const createViewOnly = (_element: Element, _config: CrosslyCanvasConfig, pattern: CrosslyCanvasPattern) => {
             this.canvasesBuilt += 1;
+            this.loaded.push(pattern);
+            this.calls.push('canvas');
             return canvas;
         };
 

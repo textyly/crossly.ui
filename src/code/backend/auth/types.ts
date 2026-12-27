@@ -1,5 +1,5 @@
 import type { signInResults } from './consts.js';
-import type { MeResponse, SessionResponse } from '@textyly/crossly-client-auth-contracts';
+import type { AccountResponse } from '@textyly/crossly-client-auth-contracts';
 
 export type SignInResult = (typeof signInResults)[number];
 
@@ -9,10 +9,8 @@ export type SignInPage = {
 };
 
 export interface IAuthClient {
-    startSession(): Promise<SessionResponse>;
-    me(): Promise<MeResponse>;
+    login(): Promise<AccountResponse>;
     signIn(): void;
-    confirmSignIn(): Promise<SessionResponse>;
-    signOut(): Promise<void>;
+    logOut(): Promise<void>;
     takeSignInResult(): SignInResult | undefined;
 }
