@@ -1,6 +1,6 @@
 import { DotIndex, StitchPattern } from "../types.js";
 
-export class DrawingBox {
+export class PatternBox {
     private left = Infinity;
     private right = -Infinity;
     private top = Infinity;

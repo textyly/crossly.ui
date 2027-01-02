@@ -57,7 +57,7 @@ export interface ICrosslyCanvasFacade extends ICrosslyCanvas {
     toggleSplitView(): void;
 
     center(stitch: StitchPattern, marginPx: number): void;
-    centerDrawing(stitch: StitchPattern): void;
+    centerPattern(stitch: StitchPattern): void;
     reveal(dotIdx: DotIndex, marginPx: number): void;
 }
 

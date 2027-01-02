@@ -3,9 +3,9 @@ import type { VoidListener } from '../../../src/code/types.js';
 import { AccountHandler } from '../../../src/code/handlers/account.js';
 import type { SignInResult } from '../../../src/code/backend/auth/types.js';
 import type { AccountResponse } from '@textyly/crossly-client-auth-contracts';
-import type { IPatternStore } from '../../../src/code/stores/pattern/types.js';
 import type { IAccountStore } from '../../../src/code/stores/account/types.js';
 import type { AccountView, IAccountContent } from '../../../src/code/dialog/types.js';
+import type { ICurrentPatternStore } from '../../../src/code/stores/currentPattern/types.js';
 
 describe('account handler', () => {
     const logError = console.error;
@@ -41,7 +41,7 @@ describe('account handler', () => {
         const handler = new AccountHandler(
             content as unknown as IAccountContent,
             accountStore as unknown as IAccountStore,
-            store as unknown as IPatternStore,
+            store as unknown as ICurrentPatternStore,
             page);
         handler.startListening();
 
@@ -75,7 +75,7 @@ describe('account handler', () => {
         expect(calls).to.deep.equal(['show']);
     });
 
-    it('saves the drawing before it leaves for Google', async () => {
+    it('saves the pattern before it leaves for Google', async () => {
         const { calls, click } = createHandler(guest);
 
         await click('signIn');
@@ -83,7 +83,7 @@ describe('account handler', () => {
         expect(calls).to.deep.equal(['save', 'sign in']);
     });
 
-    it('stays on the page when the drawing cannot be saved', async () => {
+    it('stays on the page when the pattern cannot be saved', async () => {
         console.error = () => { };
         const { calls, names, click } = createHandler(guest, undefined, new Error('offline'));
 

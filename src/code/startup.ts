@@ -13,7 +13,7 @@ import { BackendFactory } from "./backend/factory.js";
 import { AccountHandler } from "./handlers/account.js";
 import { AutoSaveHandler } from "./handlers/autoSave.js";
 import { CrosslyCanvasPattern, ICrosslyCanvasFacade } from "./canvas/types.js";
-import { IPatternStore } from "./stores/pattern/types.js";
+import { ICurrentPatternStore } from "./stores/currentPattern/types.js";
 import { IAccountStore } from "./stores/account/types.js";
 import { MenuCanvasHandler } from "./handlers/menuCanvas.js";
 import { MenuDialogHandler } from "./handlers/menuDialog.js";
@@ -21,7 +21,7 @@ import { MenuPlayerHandler } from "./handlers/menuPlayer.js";
 import { CrosslyCanvasAnimationFactory } from "./animation/factory.js";
 import { MenuPatternStoreHandler } from "./handlers/menuPatternStore.js";
 import { CrosslyCanvasFacadeFactory } from "./canvas/crossly/factory.js";
-import { CrosslyCanvasDrawingFactory } from "./canvas/crossly/drawingFactory.js";
+import { CrosslyCanvasPatternFactory } from "./canvas/crossly/patternFactory.js";
 import { CanvasPatternStoreHandler } from "./handlers/canvasPatternStore.js";
 import { IPatternsStore, OpenedPattern, PersistedPattern } from "./stores/patterns/types.js";
 
@@ -74,8 +74,8 @@ export class Startup {
         return backendFactory.create(fetcher, window);
     }
 
-    private createCanvas(drawing: CrosslyCanvasPattern): ICrosslyCanvasFacade {
-        const canvas = this.canvasFactory.create(this.editorElement, this.config.canvas, drawing);
+    private createCanvas(canvasPattern: CrosslyCanvasPattern): ICrosslyCanvasFacade {
+        const canvas = this.canvasFactory.create(this.editorElement, this.config.canvas, canvasPattern);
         canvas.draw();
 
         return canvas;
@@ -102,9 +102,9 @@ export class Startup {
     }
 
     private createEmptyPattern(): OpenedPattern {
-        const drawingFactory = new CrosslyCanvasDrawingFactory(this.config.canvas.fabric);
-        const drawing = drawingFactory.createEmpty();
-        return { name: this.config.pattern.defaultName, pattern: drawing };
+        const patternFactory = new CrosslyCanvasPatternFactory(this.config.canvas.fabric);
+        const canvasPattern = patternFactory.createEmpty();
+        return { name: this.config.pattern.defaultName, pattern: canvasPattern };
     }
 
     private async getLatest(patterns: IPatternsStore): Promise<PersistedPattern | undefined> {
@@ -118,7 +118,7 @@ export class Startup {
     }
 
     private center(canvas: ICrosslyCanvasFacade, pattern: OpenedPattern): void {
-        canvas.centerDrawing(pattern.pattern.stitch);
+        canvas.centerPattern(pattern.pattern.stitch);
         canvas.draw();
     }
 
@@ -126,9 +126,9 @@ export class Startup {
         canvas: ICrosslyCanvasFacade,
         menus: IMenus,
         patterns: IPatternsStore,
-        opened: OpenedPattern): IPatternStore {
+        opened: OpenedPattern): ICurrentPatternStore {
 
-        const store = this.storesFactory.createPattern(patterns, opened);
+        const store = this.storesFactory.createCurrentPatternStore(patterns, opened);
         const canvasPatternStoreHandler = new CanvasPatternStoreHandler(canvas, store);
         canvasPatternStoreHandler.startListening();
         const menuPatternStoreHandler = new MenuPatternStoreHandler(menus, store);
@@ -139,7 +139,7 @@ export class Startup {
         return store;
     }
 
-    private connectAccount(dialogs: IDialogs, account: IAccountStore, store: IPatternStore): void {
+    private connectAccount(dialogs: IDialogs, account: IAccountStore, store: ICurrentPatternStore): void {
         const accountHandler = new AccountHandler(dialogs.account, account, store, window.location);
         accountHandler.startListening();
     }

@@ -1,11 +1,11 @@
 import assert from '../../asserts/assert.js';
 import { Base } from '../../general/base.js';
-import type { IPatternStore } from './types.js';
+import type { ICurrentPatternStore } from './types.js';
 import { minPathPoints } from '../../data-model/consts.js';
 import type { CrosslyCanvasPattern } from '../../canvas/types.js';
 import type { IPatternsStore, OpenedPattern } from '../patterns/types.js';
 
-export class PatternStore extends Base implements IPatternStore {
+export class CurrentPatternStore extends Base implements ICurrentPatternStore {
     private patternId?: string;
     private patternName: string;
     private pattern: CrosslyCanvasPattern;
@@ -17,7 +17,7 @@ export class PatternStore extends Base implements IPatternStore {
         private readonly repository: IPatternsStore,
         opened: OpenedPattern,
     ) {
-        super(PatternStore.name);
+        super(CurrentPatternStore.name);
         this.assertName(opened.name);
 
         this.patternId = opened.id;
@@ -80,8 +80,8 @@ export class PatternStore extends Base implements IPatternStore {
         }
     }
 
-    private async persist(drawing: CrosslyCanvasPattern): Promise<void> {
-        const pattern = { name: this.patternName, pattern: drawing };
+    private async persist(canvasPattern: CrosslyCanvasPattern): Promise<void> {
+        const pattern = { name: this.patternName, pattern: canvasPattern };
 
         if (this.patternId) {
             await this.repository.replace(this.patternId, pattern);
@@ -96,12 +96,12 @@ export class PatternStore extends Base implements IPatternStore {
         assert.greaterThanZero(name.trim().length, "name.length");
     }
 
-    private isWorthSaving(drawing: CrosslyCanvasPattern): boolean {
+    private isWorthSaving(canvasPattern: CrosslyCanvasPattern): boolean {
         const isPersisted = this.patternId !== undefined;
-        return isPersisted || this.hasSegment(drawing);
+        return isPersisted || this.hasSegment(canvasPattern);
     }
 
-    private hasSegment(drawing: CrosslyCanvasPattern): boolean {
-        return drawing.stitch.some((path) => path.length >= minPathPoints);
+    private hasSegment(canvasPattern: CrosslyCanvasPattern): boolean {
+        return canvasPattern.stitch.some((path) => path.length >= minPathPoints);
     }
 }

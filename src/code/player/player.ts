@@ -122,8 +122,8 @@ export class Player extends Base implements IPlayer {
         const step = steps.findStep(progress);
         const replayed = Math.min(step, replayedSteps);
         const position = steps.findPosition(step - replayed);
-        const drawing = steps.cut(position);
-        const canvas = this.createCanvas(drawing);
+        const canvasPattern = steps.cut(position);
+        const canvas = this.createCanvas(canvasPattern);
 
         this.animation = this.animationFactory.create(canvas, pattern, this.config.revealMarginPx, position);
         canvas.center(pattern.stitch, this.config.revealMarginPx);
@@ -139,8 +139,8 @@ export class Player extends Base implements IPlayer {
         }
     }
 
-    private createCanvas(drawing: CrosslyCanvasPattern): ICrosslyCanvasFacade {
-        const canvas = this.canvasFactory.createViewOnly(this.element, this.canvasConfig, drawing);
+    private createCanvas(canvasPattern: CrosslyCanvasPattern): ICrosslyCanvasFacade {
+        const canvas = this.canvasFactory.createViewOnly(this.element, this.canvasConfig, canvasPattern);
         this.stopResizing = canvas.onBoundsChange(this.handleResize.bind(this));
         this.canvas = canvas;
 
@@ -177,7 +177,7 @@ export class Player extends Base implements IPlayer {
             return;
         }
 
-        this.canvas.centerDrawing(this.editor.pattern.stitch);
+        this.canvas.centerPattern(this.editor.pattern.stitch);
         this.animation.revealCurrent();
         this.canvas.draw();
     }

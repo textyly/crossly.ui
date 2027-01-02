@@ -1,7 +1,7 @@
 import { CrosslyCanvas } from "./crossly.js";
 import { IInputCanvas } from "../input/types.js";
 import { CrosslyCanvasConfig } from "../../config/types.js";
-import { DrawingBox } from "../utilities/drawingBox.js";
+import { PatternBox } from "../utilities/patternBox.js";
 import { CrosslyCanvasPattern, DotIndex, IBackSideView, ICrosslyCanvasFacade, StitchPattern, Visibility } from "../types.js";
 import { IFabricRasterDrawingCanvas, IStitchRasterDrawingCanvas, IVectorDrawingCanvas } from "../drawing/types.js";
 
@@ -83,7 +83,7 @@ export class CrosslyCanvasFacade extends CrosslyCanvas implements ICrosslyCanvas
     public center(stitch: StitchPattern, marginPx: number): void {
         this.ensureAlive();
 
-        const box = new DrawingBox(stitch);
+        const box = new PatternBox(stitch);
         if (box.isEmpty) {
             return;
         }
@@ -96,10 +96,10 @@ export class CrosslyCanvasFacade extends CrosslyCanvas implements ICrosslyCanvas
         }
     }
 
-    public centerDrawing(stitch: StitchPattern): void {
+    public centerPattern(stitch: StitchPattern): void {
         this.ensureAlive();
 
-        const box = new DrawingBox(stitch);
+        const box = new PatternBox(stitch);
         if (!box.isEmpty) {
             this.centerOn(box.middle);
         }

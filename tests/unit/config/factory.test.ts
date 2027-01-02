@@ -23,7 +23,7 @@ describe('config factory', () => {
         expect(config.pattern.saveIntervalMs).to.equal(10000);
     });
 
-    it('plays a drawing in thirty seconds, with no step longer than 300 ms', () => {
+    it('plays a pattern in thirty seconds, with no step longer than 300 ms', () => {
         const configFactory = new ConfigFactory();
         const config = configFactory.create();
 

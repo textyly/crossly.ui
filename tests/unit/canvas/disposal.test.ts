@@ -3,7 +3,7 @@ import { ConfigFactory } from '../../../src/code/config/factory.js';
 import { InputCanvasBase } from '../../../src/code/canvas/input/base.js';
 import { CrosslyCanvasFacade } from '../../../src/code/canvas/crossly/facade.js';
 import { StitchDrawingCanvas } from '../../../src/code/canvas/drawing/stitch/stitch.js';
-import { CrosslyCanvasDrawingFactory } from '../../../src/code/canvas/crossly/drawingFactory.js';
+import { CrosslyCanvasPatternFactory } from '../../../src/code/canvas/crossly/patternFactory.js';
 import { DrawingMode } from '../../../src/code/canvas/types.js';
 
 describe('a canvas and its end', () => {
@@ -35,7 +35,7 @@ describe('a canvas and its end', () => {
         const calls: string[] = [];
         const backCalls: string[] = [];
         const back = { show: () => backCalls.push('show'), hide: () => backCalls.push('hide') };
-        const factory = new CrosslyCanvasDrawingFactory(config.fabric);
+        const factory = new CrosslyCanvasPatternFactory(config.fabric);
         const empty = factory.createEmpty();
         const part = () => createPart(calls);
         const canvas = new CrosslyCanvasFacade(config, new FakeInput(), back, part(), part(), part(), part(), part(), part(), empty);

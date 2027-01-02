@@ -8,7 +8,7 @@ It runs in the browser, in plain TypeScript with no framework. The browser downl
 
 ## What works today
 
-The grid: drawing with the needle, thread colours, zoom, moving the fabric, undo and redo, and the front and back views side by side. Watch plays the drawing being stitched from a blank fabric and follows the needle, with pause, single steps, a progress bar you can drag to any step, a choice of speed and both sides. A drawing is saved to the Patterns service while you work, and the latest one opens again when you come back, under a name you can change. You can sign in with Google to keep your patterns under your account. Choosing another saved pattern and sharing are not connected yet: [`PLAN.md`](PLAN.md) lists the steps.
+The grid: drawing with the needle, thread colours, zoom, moving the fabric, undo and redo, and the front and back views side by side. Watch plays the pattern being stitched from a blank fabric and follows the needle, with pause, single steps, a progress bar you can drag to any step, a choice of speed and both sides. A pattern is saved to the Patterns service while you work, and the latest one opens again when you come back, under a name you can change. You can sign in with Google to keep your patterns under your account. Choosing another saved pattern and sharing are not connected yet: [`PLAN.md`](PLAN.md) lists the steps.
 
 ## Known bugs
 
@@ -60,7 +60,7 @@ It builds everything first and needs nothing running. See [`tests/`](tests/READM
 
 ## Settings
 
-The editor has no settings to supply. It calls the services at relative addresses (`/api/v1/auth`, `/api/v1/preferences`, `/api/v1/patterns`), so the same image works on a laptop and in a cluster. How wide a dot is, how much a zoom step changes, how often a drawing is saved, what a new pattern is called and the like are values in [`src/code/config/`](src/code/config/factory.ts).
+The editor has no settings to supply. It calls the services at relative addresses (`/api/v1/auth`, `/api/v1/preferences`, `/api/v1/patterns`), so the same image works on a laptop and in a cluster. How wide a dot is, how much a zoom step changes, how often a pattern is saved, what a new pattern is called and the like are values in [`src/code/config/`](src/code/config/factory.ts).
 
 ## Where to look
 

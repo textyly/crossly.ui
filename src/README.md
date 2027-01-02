@@ -13,10 +13,10 @@ canvas/virtual/         holds the geometry and the state: which dot, which stitc
 canvas/drawing/         renders what the virtual canvases tell it: raster for fabric and stitches, SVG for the cue
 canvas/crossly/         ties the layers into one canvas and builds it from the page, with its pattern
 menu/ and dialog/       the buttons and windows of the page; they only raise events
-player/                 the screen over the editor that plays the drawing, on canvases of its own
+player/                 the screen over the editor that plays the pattern, on canvases of its own
 loading/                the layer that blocks the editor while it starts
 handlers/               connect menus, dialogs, the canvas and the save timer to the stores and each other
-stores/                 decide what a result or an error means; stores/patterns/ is the way to the saved patterns: give and take drawings, converted and checked
+stores/                 decide what a result or an error means; stores/patterns/ is the way to the saved patterns: give and take patterns, converted and checked
 backend/                the clients of the services: requests and nothing more
 ```
 
@@ -34,11 +34,11 @@ A phone may throw away the picture of a canvas while it sleeps, and the grid the
 
 | Folder | What it is for |
 |---|---|
-| `canvas/utilities/` | the typed arrays that hold dots and thread paths, so a redraw creates no objects and the box around a drawing |
+| `canvas/utilities/` | the typed arrays that hold dots and thread paths, so a redraw creates no objects and the box around a pattern |
 | `data-model/` | turns the canvas pattern into the pattern data model and back |
-| `pattern/` | what a pattern is for the editor: its name and its drawing |
-| `animation/` | plays a pattern back on the canvas, stitch by stitch, says how far it is and cuts a drawing at a step |
-| `config/` | the numbers of the editor: spacing, dot and thread sizes, zoom steps, how often a drawing is saved and how fast it plays |
+| `pattern/` | what a pattern is for the editor: its name, its fabric and its stitches |
+| `animation/` | plays a pattern back on the canvas, stitch by stitch, says how far it is and cuts a pattern at a step |
+| `config/` | the numbers of the editor: spacing, dot and thread sizes, zoom steps, how often a pattern is saved and how fast it plays |
 | `messaging/` | the small event channels that the layers talk through |
 | `general/` | the `Base` class: an object that can be disposed and unsubscribes what it listened to |
 | `asserts/` | the checks that throw with a clear message |

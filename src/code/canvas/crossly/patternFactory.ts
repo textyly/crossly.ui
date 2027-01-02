@@ -1,7 +1,7 @@
 import { CrosslyCanvasPattern } from "../types.js";
 import { FabricCanvasConfig } from "../../config/types.js";
 
-export class CrosslyCanvasDrawingFactory {
+export class CrosslyCanvasPatternFactory {
     private readonly config: FabricCanvasConfig;
 
     constructor(config: FabricCanvasConfig) {
