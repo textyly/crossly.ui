@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 import type { ICrosslyCanvasFacade } from '../../../src/code/canvas/types.js';
-import type { IPatternStore } from '../../../src/code/stores/pattern/types.js';
+import type { ICurrentPatternStore } from '../../../src/code/stores/currentPattern/types.js';
 import { CanvasPatternStoreHandler } from '../../../src/code/handlers/canvasPatternStore.js';
 
 describe('canvas and pattern store handler', () => {
@@ -12,9 +12,9 @@ describe('canvas and pattern store handler', () => {
             onChangeStitchPattern: (listener: () => void) => { listeners.stitch = listener; return () => () => {}; },
         };
         const changes: unknown[] = [];
-        const store = { change: (drawing: unknown) => changes.push(drawing) };
+        const store = { change: (canvasPattern: unknown) => changes.push(canvasPattern) };
 
-        const handler = new CanvasPatternStoreHandler(canvas as unknown as ICrosslyCanvasFacade, store as unknown as IPatternStore);
+        const handler = new CanvasPatternStoreHandler(canvas as unknown as ICrosslyCanvasFacade, store as unknown as ICurrentPatternStore);
         handler.startListening();
 
         return { canvas, listeners, changes };

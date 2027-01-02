@@ -3,19 +3,19 @@ import { FakePatterns } from './mocks.js';
 import { thread, defaultName } from './consts.js';
 import { createPath, createPattern } from '../data-model/mocks.js';
 import { Converter } from '../../../src/code/data-model/converter.js';
-import { PatternStore } from '../../../src/code/stores/pattern/patternStore.js';
 import { PatternsStore } from '../../../src/code/stores/patterns/patternsStore.js';
 import { DataModelValidator } from '@textyly/crossly-private-persistence-contracts';
 import type { IPatternsStore, OpenedPattern } from '../../../src/code/stores/patterns/types.js';
+import { CurrentPatternStore } from '../../../src/code/stores/currentPattern/currentPatternStore.js';
 
-describe('pattern store', () => {
+describe('current pattern store', () => {
     function createStore(opened?: OpenedPattern) {
         const client = new FakePatterns();
         const converter = new Converter();
         const validator = new DataModelValidator();
         const repository = new PatternsStore(client, converter, validator);
         const blank = { name: defaultName, pattern: createPattern() };
-        const store = new PatternStore(repository, opened ?? blank);
+        const store = new CurrentPatternStore(repository, opened ?? blank);
 
         return { client, store };
     }
@@ -92,7 +92,7 @@ describe('pattern store', () => {
         expect(client.requests[0].model.name).to.equal('Rose');
     });
 
-    it('sends a new name of a saved pattern, without a change of the drawing', async () => {
+    it('sends a new name of a saved pattern, without a change of the pattern', async () => {
         const { client, store } = createStore();
 
         store.change(oneSegment());
@@ -111,7 +111,7 @@ describe('pattern store', () => {
 
         const pattern = createPattern();
 
-        noNames.forEach((name) => expect(() => new PatternStore(repository, { name, pattern })).to.throw(/name/));
+        noNames.forEach((name) => expect(() => new CurrentPatternStore(repository, { name, pattern })).to.throw(/name/));
     });
 
     it('says the name it saves under', () => {
@@ -153,7 +153,7 @@ describe('pattern store', () => {
         expect(client.requests).to.have.length(1);
     });
 
-    it('saves the empty drawing when everything is undone after a save', async () => {
+    it('saves the empty pattern when everything is undone after a save', async () => {
         const { client, store } = createStore();
 
         store.change(oneSegment());

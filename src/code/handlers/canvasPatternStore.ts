@@ -1,13 +1,13 @@
 import { Base } from "../general/base.js";
 import { ICanvasPatternStoreHandler } from "./types.js";
 import { ICrosslyCanvasFacade } from "../canvas/types.js";
-import { IPatternStore } from "../stores/pattern/types.js";
+import { ICurrentPatternStore } from "../stores/currentPattern/types.js";
 
 export class CanvasPatternStoreHandler extends Base implements ICanvasPatternStoreHandler {
     private readonly canvas: ICrosslyCanvasFacade;
-    private readonly store: IPatternStore;
+    private readonly store: ICurrentPatternStore;
 
-    constructor(canvas: ICrosslyCanvasFacade, store: IPatternStore) {
+    constructor(canvas: ICrosslyCanvasFacade, store: ICurrentPatternStore) {
         super(CanvasPatternStoreHandler.name);
 
         this.canvas = canvas;

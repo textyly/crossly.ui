@@ -11,8 +11,8 @@ const thread = { name: 'DMC 321', color: '#111e6a', width: 10 };
 describe('player', () => {
     const short = createPattern(createPath(thread, [[1, 1], [2, 2]]));
 
-    function createPlayer(drawing: CrosslyCanvasPattern = short) {
-        const parts = new FakeParts(drawing);
+    function createPlayer(canvasPattern: CrosslyCanvasPattern = short) {
+        const parts = new FakeParts(canvasPattern);
         const element = {} as HTMLElement;
         const canvasConfig = {} as CrosslyCanvasConfig;
         const player = new Player(parts.layer, element, parts.editor, parts.canvasFactory, parts.animationFactory, canvasConfig, settings);
@@ -20,7 +20,7 @@ describe('player', () => {
         return { parts, player };
     }
 
-    it('opens on a blank fabric, centres on the drawing and starts', () => {
+    it('opens on a blank fabric, centres on the pattern and starts', () => {
         const { parts, player } = createPlayer();
 
         player.open();
@@ -48,7 +48,7 @@ describe('player', () => {
         expect(parts.steps).to.deep.equal([300]);
     });
 
-    it('plays a long drawing in the set time', () => {
+    it('plays a long pattern in the set time', () => {
         const { parts, player } = createPlayer(createPattern(createZigZag(thread, 999)));
 
         player.open();
@@ -165,14 +165,14 @@ describe('player', () => {
         expect(parts.calls[parts.calls.length - 1]).to.equal('split');
     });
 
-    it('centres the drawing again when its size changes, keeping the needle in view', () => {
+    it('centres the pattern again when its size changes, keeping the needle in view', () => {
         const { parts, player } = createPlayer();
         player.open();
         parts.calls.length = 0;
 
         parts.resize();
 
-        expect(parts.calls).to.deep.equal(['center drawing', 'reveal', 'draw']);
+        expect(parts.calls).to.deep.equal(['center pattern', 'reveal', 'draw']);
     });
 
     it('ignores a change of size once it is closed', () => {

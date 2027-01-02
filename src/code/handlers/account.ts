@@ -1,16 +1,16 @@
 import { Base } from "../general/base.js";
 import { IAccountHandler, Page } from "./types.js";
 import { IAccountContent } from "../dialog/types.js";
-import { IPatternStore } from "../stores/pattern/types.js";
 import { IAccountStore } from "../stores/account/types.js";
+import { ICurrentPatternStore } from "../stores/currentPattern/types.js";
 
 export class AccountHandler extends Base implements IAccountHandler {
     private readonly content: IAccountContent;
     private readonly accountStore: IAccountStore;
-    private readonly store: IPatternStore;
+    private readonly store: ICurrentPatternStore;
     private readonly page: Page;
 
-    constructor(content: IAccountContent, accountStore: IAccountStore, store: IPatternStore, page: Page) {
+    constructor(content: IAccountContent, accountStore: IAccountStore, store: ICurrentPatternStore, page: Page) {
         super(AccountHandler.name);
 
         this.content = content;

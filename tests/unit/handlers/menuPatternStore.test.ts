@@ -1,7 +1,7 @@
 import { expect } from 'chai';
-import type { IPatternStore } from '../../../src/code/stores/pattern/types.js';
 import type { IMenus, RenameListener } from '../../../src/code/menu/menus/types.js';
 import { MenuPatternStoreHandler } from '../../../src/code/handlers/menuPatternStore.js';
+import type { ICurrentPatternStore } from '../../../src/code/stores/currentPattern/types.js';
 
 describe('menu and pattern store handler', () => {
     it('shows the name of the pattern and passes a new one to the store', () => {
@@ -13,7 +13,7 @@ describe('menu and pattern store handler', () => {
         };
         const menus = { patternName };
         const store = { name: 'Rose', rename: (name: string) => calls.push(`rename ${name}`) };
-        const handler = new MenuPatternStoreHandler(menus as unknown as IMenus, store as unknown as IPatternStore);
+        const handler = new MenuPatternStoreHandler(menus as unknown as IMenus, store as unknown as ICurrentPatternStore);
 
         handler.startListening();
         rename({ name: 'Tulip' });

@@ -17,7 +17,7 @@ export class FakeParts {
     private resizeListener?: () => void;
     private changeListener?: AnimationChangeListener;
 
-    public constructor(private readonly drawing: CrosslyCanvasPattern) { }
+    public constructor(private readonly canvasPattern: CrosslyCanvasPattern) { }
 
     public get layer(): IPlayerLayer {
         return {
@@ -27,14 +27,14 @@ export class FakeParts {
     }
 
     public get editor(): ICrosslyCanvasFacade {
-        return { pattern: this.drawing } as unknown as ICrosslyCanvasFacade;
+        return { pattern: this.canvasPattern } as unknown as ICrosslyCanvasFacade;
     }
 
     public get canvasFactory(): CrosslyCanvasFacadeFactory {
         const canvas = {
             dispose: () => { this.calls.push('dispose'); },
             center: (_stitch: unknown, marginPx: number) => { this.calls.push(`center ${marginPx}`); },
-            centerDrawing: () => { this.calls.push('center drawing'); },
+            centerPattern: () => { this.calls.push('center pattern'); },
             draw: () => { this.calls.push('draw'); },
             toggleSplitView: () => { this.calls.push('split'); },
             onBoundsChange: (listener: () => void) => { this.resizeListener = listener; return () => { this.resizeListener = undefined; }; },

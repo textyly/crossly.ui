@@ -1,14 +1,14 @@
 import { Base } from "../general/base.js";
 import { IAutoSaveHandler } from "./types.js";
 import { PatternConfig } from "../config/types.js";
-import { IPatternStore } from "../stores/pattern/types.js";
+import { ICurrentPatternStore } from "../stores/currentPattern/types.js";
 
 export class AutoSaveHandler extends Base implements IAutoSaveHandler {
-    private readonly store: IPatternStore;
+    private readonly store: ICurrentPatternStore;
     private readonly config: PatternConfig;
     private timer?: ReturnType<typeof setInterval>;
 
-    constructor(store: IPatternStore, config: PatternConfig) {
+    constructor(store: ICurrentPatternStore, config: PatternConfig) {
         super(AutoSaveHandler.name);
 
         this.store = store;

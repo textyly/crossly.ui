@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 import { often } from './consts.js';
 import { AutoSaveHandler } from '../../../src/code/handlers/autoSave.js';
-import type { IPatternStore } from '../../../src/code/stores/pattern/types.js';
+import type { ICurrentPatternStore } from '../../../src/code/stores/currentPattern/types.js';
 
 describe('auto save handler', () => {
     const handlers: AutoSaveHandler[] = [];
@@ -17,7 +17,7 @@ describe('auto save handler', () => {
                 }
             },
         };
-        const handler = new AutoSaveHandler(store as unknown as IPatternStore, often);
+        const handler = new AutoSaveHandler(store as unknown as ICurrentPatternStore, often);
         handler.startListening();
         handlers.push(handler);
 

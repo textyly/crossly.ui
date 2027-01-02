@@ -1,13 +1,13 @@
 import { Base } from "../general/base.js";
 import { IMenuPatternStoreHandler } from "./types.js";
-import { IPatternStore } from "../stores/pattern/types.js";
 import { IMenus, RenameEvent } from "../menu/menus/types.js";
+import { ICurrentPatternStore } from "../stores/currentPattern/types.js";
 
 export class MenuPatternStoreHandler extends Base implements IMenuPatternStoreHandler {
     private readonly menus: IMenus;
-    private readonly store: IPatternStore;
+    private readonly store: ICurrentPatternStore;
 
-    constructor(menus: IMenus, store: IPatternStore) {
+    constructor(menus: IMenus, store: ICurrentPatternStore) {
         super(MenuPatternStoreHandler.name);
 
         this.menus = menus;

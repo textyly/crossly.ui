@@ -14,7 +14,7 @@ describe('steps of an animation', () => {
         expect([steps.findStep(0), steps.findStep(0.5), steps.findStep(1)]).to.deep.equal([0, 2, 4]);
     });
 
-    it('cuts the drawing at a step, with the thread that is in use', () => {
+    it('cuts the pattern at a step, with the thread that is in use', () => {
         expect([0, 1, 2, 3, 4].map(lengths)).to.deep.equal([[0], [1], [2], [2, 0], [2, 1]]);
     });
 

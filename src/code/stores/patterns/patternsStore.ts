@@ -46,8 +46,8 @@ export class PatternsStore implements IPatternsStore {
         await this.client.replace(id, model);
     }
 
-    private toDataModel({ name, pattern: drawing }: Pattern): CrosslyDataModel {
-        const model = this.converter.convertToDataModel(name, drawing);
+    private toDataModel({ name, pattern: canvasPattern }: Pattern): CrosslyDataModel {
+        const model = this.converter.convertToDataModel(name, canvasPattern);
         this.ensureValid(model);
 
         return model;

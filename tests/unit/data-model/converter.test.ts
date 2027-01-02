@@ -113,7 +113,7 @@ describe('converter', () => {
         expect(model.pattern).to.deep.equal([]);
     });
 
-    it('gives the same drawing back after a round trip', () => {
+    it('gives the same pattern back after a round trip', () => {
         const pattern = createPattern(createPath(blue, square), createPath(red, [[4, 4], [6, 6], [6, 4]]));
 
         const model = converter.convertToDataModel('a', pattern);
@@ -138,16 +138,16 @@ describe('converter', () => {
     describe('makes data models that the shared rules accept', () => {
         const rules = new DataModelValidator();
 
-        const drawings = {
+        const patterns = {
             'one path': createPattern(createPath(blue, square)),
             'two threads': createPattern(createPath(blue, square), createPath(red, [[4, 4], [6, 6]])),
             'threads that differ only by name': createPattern(createPath(blue, square), createPath({ ...blue, name: 'DMC 322' }, square)),
-            'a drawing with empty paths': createPattern(createPath(red, []), createPath(blue, square), createPath(red, [[4, 4]])),
+            'a pattern with empty paths': createPattern(createPath(red, []), createPath(blue, square), createPath(red, [[4, 4]])),
             'nothing drawn': createPattern(createPath(blue, [])),
             'a very long path': createPattern(createZigZag(blue, 300000)),
         };
 
-        Object.entries(drawings).forEach(([what, pattern]) => {
+        Object.entries(patterns).forEach(([what, pattern]) => {
             it(what, () => {
                 const model = converter.convertToDataModel('a', pattern);
 
